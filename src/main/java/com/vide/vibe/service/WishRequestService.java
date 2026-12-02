@@ -210,6 +210,11 @@ public class WishRequestService {
     }
 
     @Transactional(readOnly = true)
+    public List<String> appDescriptions(UUID appId, int limit) {
+        return repo.appDescriptions(appId, PageRequest.of(0, limit));
+    }
+
+    @Transactional(readOnly = true)
     public Optional<WishRequest> findIdea(Long id) { return repo.findIdea(id); }
 
     @Transactional(readOnly = true)
@@ -276,6 +281,7 @@ public class WishRequestService {
         List<UUID> ids = rows.stream().map(r -> (UUID) r[0]).toList();
         Map<UUID, App> apps = appRepository.findAllById(ids).stream().collect(Collectors.toMap(App::getId, Function.identity()));
         Map<UUID, List<String>> feats = topPerKey(repo.featureCountsForApps(ids));
+        Map<Object, String> descriptions = descriptionsByKey(repo.newestAppDescriptions(ids));
 
         List<WishListItem> out = new ArrayList<>();
         for (Object[] r : rows) {
@@ -283,7 +289,7 @@ public class WishRequestService {
             if (a == null) continue;
             out.add(new WishListItem("app", a.getName(), "/wish/like/" + a.getSlug(), a.getIconUrl(),
                     a.getName().substring(0, 1).toUpperCase(Locale.ROOT), (Long) r[1],
-                    feats.getOrDefault(a.getId(), List.of()), a.getDescription(), (LocalDateTime) r[2]));
+                    feats.getOrDefault(a.getId(), List.of()), descriptions.get(a.getId()), (LocalDateTime) r[2]));
         }
         return out;
     }
@@ -292,6 +298,7 @@ public class WishRequestService {
         if (rows.isEmpty()) return List.of();
         List<String> keys = rows.stream().map(r -> (String) r[0]).toList();
         Map<String, List<String>> feats = topPerKey(repo.featureCountsForCustom(keys));
+        Map<Object, String> descriptions = descriptionsByKey(repo.newestCustomDescriptions(keys));
 
         List<WishListItem> out = new ArrayList<>();
         for (Object[] r : rows) {
@@ -299,9 +306,13 @@ public class WishRequestService {
             out.add(new WishListItem("custom", display,
                     "/wish/similar?name=" + URLEncoder.encode(display, StandardCharsets.UTF_8), null,
                     display.substring(0, 1).toUpperCase(Locale.ROOT), (Long) r[2],
-                    feats.getOrDefault((String) r[0], List.of()), null, (LocalDateTime) r[3]));
+                    feats.getOrDefault((String) r[0], List.of()), descriptions.get(r[0]), (LocalDateTime) r[3]));
         }
         return out;
+    }
+
+    private static Map<Object, String> descriptionsByKey(List<Object[]> rows) {
+        return rows.stream().collect(Collectors.toMap(row -> row[0], row -> (String) row[1]));
     }
 
     /** Rows are [key, feature, count]; returns key -> its 10 most wished features. */

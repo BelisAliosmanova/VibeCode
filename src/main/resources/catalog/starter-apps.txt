@@ -1,0 +1,83 @@
+WhatsApp|whatsapp.com|Send messages, share files, and make voice and video calls.|Messaging,File Sharing,Voice Calls,Video Calls
+Telegram|telegram.org|Chat in groups and channels, share files, and make voice and video calls.|Messaging,File Sharing,Voice Calls,Video Calls
+Signal|signal.org|Use encrypted messaging, file sharing, and voice and video calls.|Messaging,File Sharing,Voice Calls,Video Calls
+Discord|discord.com|Create online communities with messaging, voice calls, video calls, and screen sharing.|Messaging,Communities,Voice Calls,Video Calls,Screen Sharing
+Slack|slack.com|Organize workplace messaging into channels with file sharing, integrations, and automations.|Messaging,File Sharing,Integrations,Automation
+Microsoft Teams|microsoft.com/en-us/microsoft-teams|Work together with messaging, video calls, screen sharing, and team collaboration.|Messaging,Video Calls,Screen Sharing,Collaboration
+Zoom|zoom.com|Host video calls and webinars with screen sharing and meeting recording.|Video Calls,Screen Sharing,Webinars,Recording
+Google Meet|meet.google.com|Join video calls, share your screen, and schedule meetings from Google Calendar.|Video Calls,Screen Sharing,Calendar
+Google Drive|drive.google.com|Store files, sync them across devices, and share them with collaborators.|Cloud Storage,File Sharing,Collaboration
+Dropbox|dropbox.com|Sync, back up, and share files across devices.|Cloud Storage,File Sharing,Backups
+OneDrive|onedrive.live.com|Back up files and work together on shared documents across devices.|Cloud Storage,Backups,File Sharing,Collaboration
+Google Docs|docs.google.com/document|Write and edit documents together with comments and version history.|Documents,Collaboration,Version History
+Google Sheets|docs.google.com/spreadsheets|Create collaborative spreadsheets with formulas, charts, and version history.|Spreadsheets,Collaboration,Version History,Analytics
+Google Calendar|calendar.google.com|Schedule events, share calendars, and set reminders.|Calendar,Scheduling,Reminders
+Calendly|calendly.com|Share availability and automate scheduling with calendar integrations and reminders.|Scheduling,Calendar,Automation,Reminders,Integrations
+Notion|notion.com|Create documents, take notes, and organize projects in shared workspaces.|Documents,Note Taking,Project Management,Collaboration,Templates
+Obsidian|obsidian.md|Take linked Markdown notes locally with extensions and optional sync.|Note Taking,Offline Access,Integrations
+Evernote|evernote.com|Capture notes, save web pages, and organize tasks across devices.|Note Taking,Task Management,Reminders
+Todoist|todoist.com|Organize tasks with recurring dates, reminders, shared projects, and calendar views.|Task Management,Reminders,Collaboration,Calendar
+TickTick|ticktick.com|Plan tasks, track habits, and schedule work with a calendar and focus timer.|Task Management,Habit Tracking,Calendar,Reminders
+Trello|trello.com|Organize projects with kanban boards, shared tasks, and automation.|Project Management,Kanban Boards,Task Management,Automation,Collaboration
+Asana|asana.com|Track projects, tasks, dependencies, and deadlines across teams.|Project Management,Task Management,Kanban Boards,Collaboration,Automation
+ClickUp|clickup.com|Manage tasks, projects, shared documents, dashboards, and workflows.|Project Management,Task Management,Documents,Analytics,Automation
+Linear|linear.app|Track issues and plan software projects with cycles, roadmaps, and integrations.|Project Management,Issue Tracking,Kanban Boards,Integrations
+Jira|atlassian.com/software/jira|Plan software work, track issues, and automate workflows with agile boards.|Project Management,Issue Tracking,Kanban Boards,Automation
+GitHub|github.com|Manage Git repositories and review code with issue tracking and automated workflows.|Version History,Issue Tracking,Collaboration,Automation
+GitLab|gitlab.com|Collaborate on Git repositories with issue tracking, code review, and automated delivery pipelines.|Version History,Issue Tracking,Collaboration,Automation
+Figma|figma.com|Design interfaces together and build interactive prototypes in the browser.|Design,Prototyping,Collaboration,Templates
+Canva|canva.com|Create graphics, presentations, and videos using shared templates and collaborative editing.|Design,Templates,Collaboration,Video Editing
+Miro|miro.com|Brainstorm, diagram, and plan together on online whiteboards.|Whiteboards,Collaboration,Templates,Project Management
+FigJam|figma.com/figjam|Use a shared whiteboard for brainstorming, workshops, and diagrams.|Whiteboards,Collaboration,Templates
+Loom|loom.com|Record your screen and camera and share asynchronous video updates.|Screen Sharing,Recording,Collaboration
+CapCut|capcut.com|Edit videos using effects, captioning, and templates.|Video Editing,Templates,Captions
+Descript|descript.com|Edit audio and video from transcripts and generate captions.|Video Editing,Recording,Captions,Transcription
+Spotify|spotify.com|Stream music and podcasts, create playlists, and download eligible content for offline listening.|Music Streaming,Podcasts,Playlists,Offline Access
+Apple Music|music.apple.com|Stream songs, build playlists, and download music for offline listening.|Music Streaming,Playlists,Offline Access
+YouTube|youtube.com|Watch and publish videos, follow channels, and create playlists.|Video Streaming,Playlists,Communities,Captions
+Twitch|twitch.tv|Watch and broadcast live streams with live chat and channel communities.|Video Streaming,Live Streaming,Messaging,Communities
+Netflix|netflix.com|Stream movies and TV shows with profiles, subtitles, and downloads on supported devices.|Video Streaming,Captions,Offline Access
+Pinterest|pinterest.com|Discover visual ideas and save them in shared boards.|Bookmarks,Collaboration,Communities
+Reddit|reddit.com|Join communities, publish posts, and discuss topics in threads.|Communities,Messaging,Bookmarks
+Instagram|instagram.com|Share photos and videos, message friends, and broadcast live.|Communities,Messaging,Live Streaming,Video Editing
+Snapchat|snapchat.com|Share photos and videos, send messages, and make voice and video calls.|Messaging,Voice Calls,Video Calls,Video Editing
+Google Maps|maps.google.com|Explore places and get directions with navigation and downloadable maps.|Maps,Navigation,Offline Access
+Waze|waze.com|Get driving directions with live traffic updates and community reports.|Maps,Navigation,Communities
+AllTrails|alltrails.com|Find hiking trails with maps, navigation, and community reviews.|Maps,Navigation,Communities,Fitness Tracking
+Strava|strava.com|Track workouts, discover routes, and share activities with clubs and friends.|Fitness Tracking,Maps,Analytics,Communities
+Garmin Connect|connect.garmin.com|Review fitness activities and wellness metrics and share progress with other users.|Fitness Tracking,Analytics,Communities
+MyFitnessPal|myfitnesspal.com|Log meals, track nutrition, and review fitness progress.|Nutrition Tracking,Fitness Tracking,Analytics
+Cronometer|cronometer.com|Log meals and analyze nutrient intake with health and fitness integrations.|Nutrition Tracking,Analytics,Integrations
+Duolingo|duolingo.com|Practice languages with short lessons, quizzes, and streak tracking.|Language Learning,Quizzes,Habit Tracking
+Memrise|memrise.com|Learn languages through vocabulary review and videos by native speakers.|Language Learning,Quizzes,Video Streaming
+Quizlet|quizlet.com|Study using flashcards, quizzes, and practice tests.|Flashcards,Quizzes
+Anki|apps.ankiweb.net|Study using spaced-repetition flashcards with offline access.|Flashcards,Offline Access
+Kahoot!|kahoot.com|Create and host interactive quizzes for classrooms, events, and training.|Quizzes,Templates,Analytics
+Shopify|shopify.com|Build online stores, manage inventory, and accept payments.|E-commerce,Inventory Management,Payments,Analytics
+WooCommerce|woocommerce.com|Run an online store on WordPress with inventory, payments, and extensions.|E-commerce,Inventory Management,Payments,Integrations
+Stripe|stripe.com|Accept payments, manage subscriptions, and issue invoices.|Payments,Invoicing,Analytics,Integrations
+Square|squareup.com|Accept payments and manage sales, invoices, and inventory.|Payments,Invoicing,Inventory Management,Analytics
+Mailchimp|mailchimp.com|Build email campaigns with templates, automated journeys, and reports.|Email Marketing,Templates,Automation,Analytics
+Brevo|brevo.com|Manage contacts and run automated email campaigns with reports and templates.|Email Marketing,Templates,Automation,Analytics
+Zapier|zapier.com|Connect apps and automate multi-step workflows across tools.|Automation,Integrations,Templates
+Make|make.com|Build visual automations that connect tools and transform data.|Automation,Integrations,Templates
+Bitwarden|bitwarden.com|Store passwords and securely share credentials across devices.|Password Management,File Sharing
+1Password|1password.com|Store passwords and share credentials with families and teams.|Password Management,Collaboration
+Pocket Casts|pocketcasts.com|Follow podcasts and organize episodes in playlists for online and offline listening.|Podcasts,Playlists,Offline Access
+Audible|audible.com|Listen to audiobooks and podcasts and download titles for offline playback.|Audiobooks,Podcasts,Offline Access
+Libby|libbyapp.com|Borrow ebooks and audiobooks from participating public libraries.|E-books,Audiobooks,Offline Access
+Kindle|amazon.com/kindle-dbs/fd/kcp|Read ebooks, highlight passages, and download books for offline reading.|E-books,Note Taking,Offline Access
+Zotero|zotero.org|Save references, annotate research, and share libraries with collaborators.|Bookmarks,Note Taking,Collaboration
+Raindrop.io|raindrop.io|Collect and organize bookmarks and share curated collections.|Bookmarks,Collaboration,Backups
+Airtable|airtable.com|Organize shared records with spreadsheet views, interfaces, and automation.|Spreadsheets,Collaboration,Automation,Templates
+Smartsheet|smartsheet.com|Plan projects and automate workflows using collaborative spreadsheets and dashboards.|Spreadsheets,Project Management,Automation,Analytics
+n8n|n8n.io|Connect services and build automated workflows with reusable templates.|Automation,Integrations,Templates
+Proton Drive|proton.me/drive|Store encrypted files, share them, and back up photos.|Cloud Storage,File Sharing,Backups
+Google Photos|photos.google.com|Back up photos, organize albums, and share them with friends and family.|Backups,Cloud Storage,File Sharing
+Typeform|typeform.com|Create forms, gather responses, and connect them to other tools.|Forms,Analytics,Templates,Integrations
+Google Forms|docs.google.com/forms|Create forms, surveys, and quizzes and analyze responses in spreadsheets.|Forms,Quizzes,Spreadsheets,Analytics
+QuickBooks|quickbooks.intuit.com|Track business expenses, send invoices, and manage payments.|Accounting,Invoicing,Payments,Analytics
+Xero|xero.com|Manage business accounts, reconcile transactions, and send invoices.|Accounting,Invoicing,Payments,Analytics
+Webex|webex.com|Host video calls and webinars with screen sharing and meeting recording.|Video Calls,Webinars,Screen Sharing,Recording
+Penpot|penpot.app|Design interfaces and create interactive prototypes in a shared workspace.|Design,Prototyping,Collaboration
+Otter.ai|otter.ai|Record and transcribe meetings and share transcripts with teammates.|Recording,Transcription,Collaboration

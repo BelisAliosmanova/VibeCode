@@ -119,6 +119,7 @@
         .app-name-static { font-size: 1.45rem; font-weight: 800; color: var(--white); display: inline-block; }
         .app-desc-edit { font-size: 0.8rem; color: var(--gray-200); opacity: 0.75; line-height: 1.5; outline: none; border-radius: 6px; padding: 2px 6px; margin-left: -6px; display: block; min-height: 1.5em; margin-top: 0.3rem; max-width: 480px; }
         .app-desc-edit:focus { background: rgba(255,255,255,0.06); }
+        .app-desc-edit:empty::before { content: attr(data-placeholder); pointer-events: none; }
         .app-desc-static { font-size: 0.8rem; color: var(--gray-200); line-height: 1.5; display: block; margin-top: -0.1rem;}
         .desc-more-btn {
             background: none; border: none; color: var(--cyan); font-size: 0.72rem;
@@ -266,11 +267,10 @@
         .opt-pill.selected { background: rgb(0,0,0); color: var(--green); border-color: rgb(0,0,0); }
         .opt-pill.selected img { filter: brightness(0) saturate(100%) invert(85%) sepia(60%) saturate(900%) hue-rotate(50deg); }
         .opt-pill img { width: 13px; height: 13px; object-fit: contain; border-radius: 2px; }
-        .picker-actions { display: flex; align-items: center; gap: 0.7rem; }
+        .picker-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.7rem; }
         .btn-update { background: var(--green); color: #15280a; border: none; padding: 0.42rem 1.4rem; border-radius: var(--radius-pill); font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: var(--font); transition: opacity 0.12s; }
         .btn-update:hover { opacity: 0.85; }
         .btn-update.saving { opacity: 0.5; }
-        .btn-update.saved { background: var(--cyan); }
         .btn-picker-cancel { background: transparent; border: none; color: var(--gray-300); font-size: 0.78rem; cursor: pointer; font-family: var(--font); }
         .btn-picker-cancel:hover { color: var(--white); }
 
@@ -405,7 +405,7 @@
     <div class="hero-fade"></div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <div class="page">
 
@@ -440,7 +440,7 @@
             </div>
             <!-- Editors always see and edit the FULL description — no truncation here. -->
             <span class="app-desc-edit" contenteditable="true" id="editableDescription"
-                  th:text="${app.description != null ? app.description : 'Add a description...'}"></span>
+                  data-placeholder="Add a description…" th:text="${app.description}"></span>
             <div class="app-owner-row" style="display:flex;align-items:center;gap:0.4rem;margin-top:0.3rem;" th:if="${isStaff}">
                 <span class="meta-label" style="font-size:0.58rem;">OWNER EMAIL</span>
                 <span class="app-owner-edit" contenteditable="true" id="editableOwnerEmail"
@@ -677,13 +677,14 @@
                               class="sel-pill"
                               th:classappend="${!canEdit} ? ' readonly' : ''"
                               th:data-entry-id="${entry.id}"
+                              th:data-editable="${!#strings.equalsIgnoreCase(entry.name, 'new')}"
                               th:data-category-id="${ce.key.id}"
                               th:title="${entry.description}">
                             <img th:if="${entry.iconUrl != null}"
                                  th:src="${entry.iconUrl}" th:alt="${entry.name}"/>
                             <span th:text="${entry.name}">Entry</span>
                             <!-- Remove button: editors only -->
-                            <button th:if="${canEdit}"
+                            <button th:if="${canEdit and !#strings.equalsIgnoreCase(entry.name, 'new')}"
                                     class="sel-pill-remove"
                                     onclick="removePill(this.closest('.sel-pill'))"
                                     type="button">✕</button>
@@ -700,9 +701,10 @@
                 <div th:if="${canEdit}"
                      class="pill-picker" th:id="'picker-' + ${ce.key.id}"
                      th:data-allow-custom="${ce.key.allowCustom}"
+                     th:data-max="${ce.key.maxSelected}"
                      th:data-category-id="${ce.key.id}">
                     <div class="picker-hint"
-                         th:text="${ce.key.maxSelected != null} ? 'Select up to ' + ${ce.key.maxSelected} + ' (' + ${#lists.size(ce.value)} + '/' + ${ce.key.maxSelected} + ' left)' : 'Click below to add or remove'">
+                         th:text="${ce.key.maxSelected != null} ? 'Select up to ' + ${ce.key.maxSelected} : 'Click below to add or remove'">
                     </div>
                     <div class="picker-pills" th:id="'picker-pills-' + ${ce.key.id}">
                         <!--
@@ -721,7 +723,6 @@
                                   th:data-entry-description="${entry.description}"
                                   th:data-entry-icon="${entry.iconUrl}"
                                   th:data-category-id="${ce.key.id}"
-                                  th:data-max="${ce.key.maxSelected}"
                                   onclick="toggleOptPill(this)">
                                 <img th:if="${entry.iconUrl != null}"
                                      th:src="${entry.iconUrl}" th:alt="${entry.name}"/>
@@ -772,6 +773,12 @@
                                 th:data-category-id="${ce.key.id}"
                                 onclick="closePicker(this.dataset.categoryId)">
                             Cancel
+                        </button>
+                        <button class="btn-picker-cancel" type="button"
+                                th:if="${#strings.equalsIgnoreCase(ce.key.slug, 'features') or #strings.equalsIgnoreCase(ce.key.name, 'features')}"
+                                th:data-suggestions-url="@{/apps/{appId}/manage/categories/{categoryId}/suggestions(appId=${app.id},categoryId=${ce.key.id})}"
+                                onclick="suggestFeatures(this)">
+                            Select suggested features
                         </button>
                     </div>
                 </div>
@@ -1184,10 +1191,22 @@
     }
 
     // ─── CATEGORY PILLS (editors only) ──────────────────────────────────────
+    const categorySaves = new Set();
+
     function togglePicker(btn) {
         if (!CAN_EDIT) return;
         const catId = btn.dataset.categoryId;
-        document.getElementById('picker-' + catId).classList.toggle('open');
+        const picker = document.getElementById('picker-' + catId);
+        if (picker.classList.contains('open')) {
+            closePicker(catId);
+            return;
+        }
+        const ids = new Set(savedCategoryPills(catId).map(pill => pill.dataset.entryId));
+        picker.querySelectorAll('.opt-pill').forEach(pill => {
+            pill.classList.toggle('selected', ids.has(pill.dataset.entryId));
+        });
+        picker.dataset.openCount = Number(picker.dataset.openCount || 0) + 1;
+        picker.classList.add('open');
     }
 
     function closePicker(catId) {
@@ -1198,98 +1217,110 @@
     }
 
     function toggleOptPill(pill) {
-        if (!CAN_EDIT) return;
-        // Reserved names should never be toggleable even if somehow present.
-        if (RESERVED_ENTRY_NAMES.includes((pill.dataset.entryName || '').toLowerCase())) {
-            showToast(`"${pill.dataset.entryName}" is a reserved tag and can't be selected`, true);
-            return;
-        }
         const catId = pill.dataset.categoryId;
-        const max   = pill.dataset.max ? parseInt(pill.dataset.max) : null;
-        const pickerPills = document.getElementById('picker-pills-' + catId);
+        if (!CAN_EDIT || categorySaves.has(catId)) return;
+        const picker = document.getElementById('picker-' + catId);
+        const max = Number(picker.dataset.max ?? Infinity);
+        const selected = picker.querySelectorAll('.opt-pill.selected');
 
         if (pill.classList.contains('selected')) {
             pill.classList.remove('selected');
-            document.getElementById('sel-row-' + catId)
-                ?.querySelector(`.sel-pill[data-entry-id="${pill.dataset.entryId}"]`)
-                ?.remove();
         } else {
-            if (max === 1) {
-                pickerPills.querySelectorAll('.opt-pill.selected').forEach(p => {
-                    p.classList.remove('selected');
-                    document.getElementById('sel-row-' + catId)
-                        ?.querySelector(`.sel-pill[data-entry-id="${p.dataset.entryId}"]`)
-                        ?.remove();
-                });
-            } else if (max) {
-                if (pickerPills.querySelectorAll('.opt-pill.selected').length >= max) return;
-            }
+            if (max === 1) selected.forEach(option => option.classList.remove('selected'));
+            else if (selected.length >= max) return;
             pill.classList.add('selected');
-            const selRow = document.getElementById('sel-row-' + catId);
-            const addBtn = selRow.querySelector('.pill-add-btn');
-            selRow.insertBefore(
-                buildSelPill(pill.dataset.entryId, catId, pill.dataset.entryName, pill.dataset.entryIcon, pill.dataset.entryDescription),
-                addBtn
-            );
         }
     }
 
-    // Removing a selected pill now persists to the server immediately —
-    // no need to open the picker and hit "Update" afterward.
-    async function removePill(pill) {
-        if (!CAN_EDIT) return;
-        const entryId = pill.dataset.entryId;
-        const catId   = pill.dataset.categoryId;
-
-        document.querySelector(`#picker-pills-${catId} .opt-pill[data-entry-id="${entryId}"]`)
-            ?.classList.remove('selected');
-        pill.remove();
-
-        await persistCategorySelections(catId);
-    }
-
-    // Shared save logic: reads the pills currently shown in the selected row
-    // and pushes that set to the server. Used by both removePill() and the
-    // picker's "Update" button.
-    async function persistCategorySelections(categoryId, btn) {
-        if (!CAN_EDIT) return;
-        const selRow = document.getElementById('sel-row-' + categoryId);
-        const ids = [...selRow.querySelectorAll('.sel-pill')].map(p => p.dataset.entryId);
-
-        if (btn) { btn.textContent = 'Saving…'; btn.classList.add('saving'); }
+    async function suggestFeatures(button) {
+        const picker = button.closest('.pill-picker');
+        const catId = picker.dataset.categoryId;
+        if (!CAN_EDIT || categorySaves.has(catId)) return;
+        const description = document.getElementById('editableDescription').innerText.trim();
+        if (!description) {
+            showToast('Add a description to get feature suggestions.');
+            return;
+        }
+        const openCount = picker.dataset.openCount;
         const fd = new FormData();
-        ids.forEach(id => fd.append('entryIds', id));
+        fd.append('description', description);
+        button.disabled = true;
 
         try {
-            await apiFetch(`/apps/${APP_ID}/manage/categories/${categoryId}`, fd);
-            if (btn) {
-                btn.textContent = 'Update'; btn.classList.remove('saving'); btn.classList.add('saved');
-                setTimeout(() => btn.classList.remove('saved'), 1500);
-                closePicker(categoryId);
+            const ids = await apiFetch(button.dataset.suggestionsUrl, fd);
+            if (picker.dataset.openCount !== openCount || !picker.classList.contains('open') || categorySaves.has(catId)) return;
+
+            const options = new Map([...picker.querySelectorAll('.opt-pill:not(.selected)')]
+                .map(pill => [pill.dataset.entryId, pill]));
+            const matches = ids.filter(id => options.has(id));
+            const remaining = Number(picker.dataset.max ?? Infinity) - picker.querySelectorAll('.opt-pill.selected').length;
+            if (!matches.length) showToast('No additional matching features.');
+            else if (remaining <= 0) showToast('All feature slots are filled.');
+            else {
+                matches.slice(0, remaining).forEach(id => options.get(id).classList.add('selected'));
+                showToast('Suggestions selected. Review them and choose Update to save.');
             }
-            showToast('Updated');
         } catch (e) {
-            if (btn) { btn.textContent = 'Update'; btn.classList.remove('saving'); }
             showToast(e.message, true);
+        } finally {
+            button.disabled = false;
         }
     }
 
-    async function saveCategorySelections(categoryId, btn) {
-        if (!CAN_EDIT) return;
-        const pickerPills      = document.getElementById('picker-pills-' + categoryId);
-        const selectedOptPills = [...pickerPills.querySelectorAll('.opt-pill.selected')];
+    function savedCategoryPills(catId) {
+        const row = document.getElementById('sel-row-' + catId);
+        return [...row.querySelectorAll('.sel-pill[data-editable="true"]')];
+    }
 
-        const selRow = document.getElementById('sel-row-' + categoryId);
-        const addBtn = selRow.querySelector('.pill-add-btn');
-        selRow.querySelectorAll('.sel-pill').forEach(p => p.remove());
-        selectedOptPills.forEach(optPill => {
-            selRow.insertBefore(
-                buildSelPill(optPill.dataset.entryId, categoryId, optPill.dataset.entryName, optPill.dataset.entryIcon, optPill.dataset.entryDescription),
-                addBtn
-            );
-        });
+    function removePill(pill) {
+        const catId = pill.dataset.categoryId;
+        return persistCategorySelections(catId, savedCategoryPills(catId).filter(saved => saved !== pill));
+    }
 
-        await persistCategorySelections(categoryId, btn);
+    function saveCategorySelections(catId, btn) {
+        const picker = document.getElementById('picker-' + catId);
+        return persistCategorySelections(catId, [...picker.querySelectorAll('.opt-pill.selected')], btn);
+    }
+
+    async function persistCategorySelections(catId, pending, btn) {
+        if (!CAN_EDIT || categorySaves.has(catId)) return;
+        const saved = new Map(savedCategoryPills(catId).map(pill => [pill.dataset.entryId, pill]));
+        const desired = new Map(pending.map(pill => [pill.dataset.entryId, pill]));
+        const fd = new FormData();
+        fd.append('expectedEntryIds', [...saved.keys()].join(','));
+        desired.forEach((pill, id) => fd.append('entryIds', id));
+
+        categorySaves.add(catId);
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Saving…';
+            btn.classList.add('saving');
+        }
+        try {
+            await apiFetch(`/apps/${APP_ID}/manage/categories/${catId}`, fd);
+            const row = document.getElementById('sel-row-' + catId);
+            const addBtn = row.querySelector('.pill-add-btn');
+            saved.forEach((pill, id) => { if (!desired.has(id)) pill.remove(); });
+            desired.forEach((pill, id) => {
+                if (!saved.has(id)) {
+                    row.insertBefore(
+                        buildSelPill(id, catId, pill.dataset.entryName, pill.dataset.entryIcon, pill.dataset.entryDescription),
+                        addBtn
+                    );
+                }
+            });
+            closePicker(catId);
+            showToast('Updated');
+        } catch (e) {
+            showToast(e.message, true);
+        } finally {
+            categorySaves.delete(catId);
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Update';
+                btn.classList.remove('saving');
+            }
+        }
     }
 
     function buildSelPill(entryId, catId, name, iconUrl, description) {
@@ -1298,6 +1329,7 @@
         if (description && description !== 'null') span.title = description;
         span.dataset.entryId    = entryId;
         span.dataset.categoryId = catId;
+        span.dataset.editable = 'true';
         if (iconUrl && iconUrl !== 'null') {
             const img = document.createElement('img'); img.src = iconUrl; img.alt = name;
             span.appendChild(img);
@@ -1409,18 +1441,16 @@
 
             const pickerPills = document.getElementById('picker-pills-' + catId);
             const optPill     = document.createElement('span');
-            optPill.className         = 'opt-pill selected';
+            optPill.className         = 'opt-pill';
             optPill.dataset.entryId   = entryId;
             optPill.dataset.entryName = name;
             optPill.dataset.categoryId = catId;
-            optPill.dataset.max       = pickerPills.querySelector('.opt-pill')?.dataset.max || '';
             optPill.onclick           = function() { toggleOptPill(this); };
-            optPill.innerHTML         = `<span>${name}</span>`;
+            const label = document.createElement('span');
+            label.textContent = name;
+            optPill.appendChild(label);
             pickerPills.appendChild(optPill);
-
-            const selRow = document.getElementById('sel-row-' + catId);
-            const addBtn = selRow.querySelector('.pill-add-btn');
-            selRow.insertBefore(buildSelPill(entryId, catId, name, null, null), addBtn);
+            toggleOptPill(optPill);
 
             input.value = '';
             const box = document.getElementById('custom-suggestions-' + catId);

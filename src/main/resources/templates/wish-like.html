@@ -69,6 +69,11 @@
         <p class="desc-empty empty" th:if="${#lists.isEmpty(descriptions)}">Nobody has described this wish yet. Be the first with "Fill in a new wish" below.</p>
     </div>
 
+    <div class="desc-block" th:if="${appDescription != null and !appDescription.isBlank()}">
+        <div class="section-title">About the reference app</div>
+        <p class="desc-text" th:text="${appDescription}"></p>
+    </div>
+
     <div class="section-title"><span th:text="${featuresLabel}">Most popular wishes</span> <small>(select the ones you care about)</small></div>
     <div class="chips" id="chips">
         <button type="button" class="chip" th:each="f : ${topFeatures}" th:data-tag="${f}" th:text="${f}">local storage</button>
@@ -108,7 +113,7 @@
             <div class="app-icon ph" th:if="${o.iconUrl == null or o.iconUrl == ''}" th:text="${o.letter}">A</div>
             <div>
                 <div class="name"><span class="muted" th:if="${o.kind != 'idea'}">Like: </span><span th:text="${o.title}">App name</span></div>
-                <div class="desc" th:if="${o.kind == 'app' and o.description != null and o.description != ''}" th:text="${#strings.abbreviate(o.description, 60)}">A short description…</div>
+                <div class="desc" th:if="${o.kind != 'idea' and o.description != null and o.description != ''}" th:text="${#strings.abbreviate(o.description, 60)}">A short description…</div>
                 <div class="wishes" th:text="${o.count + (o.count == 1 ? ' wish' : ' wishes')}">28 wishes</div>
             </div>
         </a>

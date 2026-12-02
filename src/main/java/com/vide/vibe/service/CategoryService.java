@@ -8,10 +8,16 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.ConcurrentModificationException;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +28,7 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final CategoryEntryRepository categoryEntryRepository;
     private final AppCategoryEntryRepository appCategoryEntryRepository;
+    private final AppRepository appRepository;
     private final MediaService mediaService;
 
     public List<Category> findAll() {
@@ -81,6 +88,12 @@ public class CategoryService {
     public List<CategoryEntry> findVisibleEntriesByCategoryId(UUID categoryId) {
         return categoryEntryRepository
                 .findAllByCategoryIdAndVisibilityTrueAndDeletedAtIsNullOrderByPositionAscInterestDesc(categoryId);
+    }
+
+    public List<CategoryEntry> findSelectableEntriesByCategoryId(UUID categoryId) {
+        return findVisibleEntriesByCategoryId(categoryId).stream()
+                .filter(entry -> !"new".equalsIgnoreCase(entry.getName()))
+                .toList();
     }
 
     public CategoryEntry findEntryById(UUID id) {
@@ -178,21 +191,60 @@ public class CategoryService {
 
     @Transactional
     public void saveAppSelections(App app, UUID categoryId, List<UUID> entryIds) {
-        appCategoryEntryRepository.deleteByAppIdAndCategoryId(app.getId(), categoryId);
+        saveAppSelections(app.getId(), categoryId, entryIds, null, true);
+    }
 
+    @Transactional
+    public void saveAppSelections(UUID appId, UUID categoryId, List<UUID> entryIds, Set<UUID> expectedEntryIds) {
+        saveAppSelections(appId, categoryId, entryIds, expectedEntryIds, false);
+    }
+
+    private void saveAppSelections(UUID appId, UUID categoryId, List<UUID> entryIds, Set<UUID> expectedEntryIds,
+                                   boolean includeReserved) {
+        // Serialize edits to this app so a concurrent retry cannot insert a duplicate link.
+        App app = appRepository.findActiveByIdForUpdate(appId)
+                .orElseThrow(() -> new IllegalArgumentException("App not found"));
         Category category = findById(categoryId);
-        if (category.getMaxSelected() != null && entryIds.size() > category.getMaxSelected()) {
-            throw new RuntimeException("Too many selections for category: " + category.getName());
+        if (category.isDeleted() || !Boolean.TRUE.equals(category.getVisibility())) {
+            throw new IllegalArgumentException("This category is no longer available.");
         }
 
-        entryIds.forEach(entryId -> {
-            CategoryEntry entry = findEntryById(entryId);
-            AppCategoryEntry selection = AppCategoryEntry.builder()
-                    .app(app)
-                    .entry(entry)
-                    .build();
-            appCategoryEntryRepository.save(selection);
+        List<CategoryEntry> entries = includeReserved ? findVisibleEntriesByCategoryId(categoryId)
+                : findSelectableEntriesByCategoryId(categoryId);
+        Map<UUID, CategoryEntry> selectable = entries.stream()
+                .collect(Collectors.toMap(CategoryEntry::getId, Function.identity()));
+        List<AppCategoryEntry> existing = appCategoryEntryRepository.findByAppIdAndCategoryId(appId, categoryId);
+        Map<UUID, AppCategoryEntry> editable = new LinkedHashMap<>();
+        Set<UUID> knownIds = new LinkedHashSet<>(selectable.keySet());
+        for (AppCategoryEntry selection : existing) {
+            UUID entryId = selection.getEntry().getId();
+            knownIds.add(entryId);
+            if (selectable.containsKey(entryId)) editable.put(entryId, selection);
+        }
+
+        Set<UUID> requested = new LinkedHashSet<>(entryIds);
+        if (!knownIds.containsAll(requested)) {
+            throw new IllegalArgumentException("One or more selections are unavailable in this category.");
+        }
+        requested.retainAll(selectable.keySet());
+        if (expectedEntryIds != null && !editable.keySet().equals(expectedEntryIds)
+                && !editable.keySet().equals(requested)) {
+            throw new ConcurrentModificationException("These selections changed. Reload the page before editing them.");
+        }
+        if (category.getMaxSelected() != null && requested.size() > category.getMaxSelected()
+                && !editable.keySet().containsAll(requested)) {
+            throw new IllegalArgumentException("Too many selections for category: " + category.getName());
+        }
+
+        editable.forEach((entryId, selection) -> {
+            if (!requested.contains(entryId)) appCategoryEntryRepository.delete(selection);
         });
+        for (UUID entryId : requested) {
+            if (!editable.containsKey(entryId)) {
+                appCategoryEntryRepository.save(AppCategoryEntry.builder()
+                        .app(app).entry(selectable.get(entryId)).build());
+            }
+        }
     }
 
     public List<UUID> findSelectedEntryIds(UUID appId, UUID categoryId) {

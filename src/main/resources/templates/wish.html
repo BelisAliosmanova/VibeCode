@@ -27,6 +27,8 @@
         .combo-list li .app-icon { width:28px; height:28px; border-radius:7px; font-size:.7rem; flex-shrink:0; object-fit:cover; }
         .combo-list li .app-icon.ph { display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.12); font-weight:600; }
         .combo-list li.active, .combo-list li:hover { background:rgba(255,255,255,.08); }
+        .app-summary { min-width:0; }
+        .app-summary small { display:block; color:var(--gray-300); margin-top:.15rem; }
         .combo-list li.combo-more { cursor:default; font-size:.66rem; color:var(--gray-300); justify-content:center; }
         .combo-list li.combo-more:hover { background:none; }
         .combo-hint { font-size:.66rem; color:var(--gray-300); margin-top:.4rem; }
@@ -46,17 +48,15 @@
                    border-radius:14px; padding:.6rem 2.6rem .6rem .8rem; min-height:48px; transition:border-color .12s, box-shadow .12s; }
         .tag-box input { flex:1; min-width:140px; background:transparent; border:none; outline:none; color:var(--white); font-size:.78rem; padding:.25rem; }
         .tag-box input::placeholder { color:rgba(255,255,255,.7); }
-        .chip .x { margin-left:.45rem; cursor:pointer; opacity:.7; }
+        .chip .x { margin-left:.45rem; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; opacity:.7; }
         .chip .x:hover { opacity:1; }
         .suggest { margin-top:.6rem; }
         .suggest .hint { font-size:.66rem; color:var(--gray-300); margin-bottom:.4rem; }
 
         .row-center { display:flex; justify-content:center; margin-top:.6rem; }
         .back-link { background:none; border:none; color:var(--gray-200); font-size:.72rem; cursor:pointer; margin-top:.9rem; font-family:var(--font); }
-        .hp { position:absolute; left:-9999px; opacity:0; height:0; width:0; }
         .alert { border-radius:14px; padding:.85rem 1.1rem; font-size:.8rem; margin-bottom:1rem; }
         .alert-error   { background:rgba(255,75,114,.12); border:1px solid rgba(255,75,114,.6); }
-        .alert-success { background:rgba(143,230,4,.1);  border:1px solid var(--accent-green); }
         .alert a { color:var(--accent-green); text-decoration:underline; }
         .step2-wrap { margin-top:1.5rem; }
     </style>
@@ -68,14 +68,10 @@
 
 <main class="wish-wrap">
 
-    <div class="alert alert-success" th:if="${success}">
-        Thanks! Your wish has been sent. We'll contact you when an app like this pops up.
-        <br/><a th:href="@{/wishes}">See all app wishes</a>
-    </div>
     <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
     <div class="alert alert-error" id="stepError" hidden>Tell us which app you want one like, or describe your app in a bit more detail.</div>
 
-    <form class="wish-form" id="wishForm" method="post" th:action="@{/wish}" th:object="${wishForm}" autocomplete="off" th:unless="${success}">
+    <form class="wish-form" id="wishForm" method="post" th:action="@{/wish}" th:object="${wishForm}" autocomplete="off">
 
         <!-- ── STEP 1 ───────────────────────────────────────────── -->
         <section class="wish-form" id="step1">
@@ -98,6 +94,7 @@
                 <label class="field-label" for="description">Description / comments</label>
                 <textarea class="wish-field" id="description" th:field="*{description}" maxlength="4000"
                           placeholder="If not an app like another, describe your app"></textarea>
+                <div class="combo-hint">Your description will appear on the public wishes page.</div>
             </div>
 
             <div>
@@ -114,6 +111,10 @@
                 </div>
                 <input type="hidden" id="featuresInput" th:field="*{features}"/>
                 <div class="combo-hint">Pick from every feature on Explore, or type your own and press Enter.</div>
+                <div class="combo-hint" id="descriptionFeaturesHint" role="status">
+                    Suggestions appear as you type.
+                </div>
+                <div class="combo-hint" th:if="${wishFeatureAiEnabled}">AI suggestions send your description to Google Gemini.</div>
                 <div class="suggest" th:if="${!#lists.isEmpty(suggested)}">
                     <div class="hint">Popular features on Explore — tap to add</div>
                     <div class="chips" id="suggestions">
@@ -133,7 +134,7 @@
             </div>
 
             <!-- honeypot -->
-            <input class="hp" type="text" th:field="*{website}" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+            <input type="hidden" name="formCheck" value=""/>
 
             <div class="row-center" style="margin-top:1.6rem"><button type="submit" class="btn-green">Wish an app</button></div>
             <div class="row-center"><button type="button" class="back-link" id="backBtn">← Back</button></div>
@@ -156,10 +157,17 @@
             if ($('stepTag')) $('stepTag').textContent = n === 2 ? ' (2/2)' : '';
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-        $('nextBtn').addEventListener('click', () => {
+        $('nextBtn').addEventListener('click', async () => {
             const ok = $('appName').value.trim() || $('description').value.trim().length >= 10;
             $('stepError').hidden = !!ok;
-            if (ok) go(2);
+            if (!ok) return;
+            $('nextBtn').disabled = true;
+            try {
+                await updateDescriptionFeatures();
+                go(2);
+            } finally {
+                $('nextBtn').disabled = false;
+            }
         });
         $('backBtn').addEventListener('click', () => go(1));
         if (startStep === 2) go(2);
@@ -213,8 +221,15 @@
             items.forEach(a => {
                 const li = document.createElement('li');
                 li.setAttribute('role', 'option');
-                const t = document.createElement('span'); t.textContent = a.name;
-                li.append(makeIcon(a), t);
+                const summary = document.createElement('span');
+                summary.className = 'app-summary';
+                summary.textContent = a.name;
+                if (a.description) {
+                    const description = document.createElement('small');
+                    description.textContent = a.description;
+                    summary.appendChild(description);
+                }
+                li.append(makeIcon(a), summary);
                 li.addEventListener('mousedown', e => { e.preventDefault(); pick(a); });
                 list.appendChild(li);
             });
@@ -293,6 +308,7 @@
         /* ── feature tags ── */
         const hidden = $('featuresInput'), box = $('tagBox'), input = $('tagInput');
         let tags = hidden.value ? hidden.value.split(',').map(t => t.trim().toLowerCase()).filter(Boolean) : [];
+        const automaticTags = new Set(), dismissedTags = new Set();
 
         function renderTags() {
             box.querySelectorAll('.chip').forEach(c => c.remove());
@@ -300,20 +316,114 @@
                 const c = document.createElement('span');
                 c.className = 'chip';
                 c.textContent = t;
-                const x = document.createElement('span');
+                const x = document.createElement('button');
+                x.type = 'button';
                 x.className = 'x'; x.textContent = '×';
-                x.addEventListener('click', () => { tags = tags.filter(v => v !== t); renderTags(); });
+                x.setAttribute('aria-label', 'Remove ' + t);
+                x.addEventListener('click', () => remove(t));
                 c.appendChild(x);
                 box.insertBefore(c, input);
             });
             hidden.value = tags.join(',');
             document.querySelectorAll('#suggestions .chip').forEach(b => b.classList.toggle('on', tags.includes(b.dataset.tag)));
         }
+        function remove(t) {
+            dismissedTags.add(t);
+            if (automaticTags.delete(t) && automaticTags.size === 0) {
+                $('descriptionFeaturesHint').textContent = 'Suggested features removed.';
+            }
+            tags = tags.filter(tag => tag !== t);
+            renderTags();
+        }
         function add(t) {
             t = t.trim().toLowerCase().replace(/,/g, '');
             if (!t || t.length > 40 || tags.includes(t) || tags.length >= 10) return;
             tags.push(t); renderTags();
         }
+
+        const description = $('description');
+        const descriptionFeaturesUrl = /*[[@{/wish/features/suggestions}]]*/ '/wish/features/suggestions';
+        const aiEnabled = /*[[${wishFeatureAiEnabled}]]*/ false;
+        const descriptionHint = $('descriptionFeaturesHint');
+        let matchedDescription = description.value.trim(), pendingMatch, descriptionTimer;
+
+        function applyDescriptionFeatures(matches) {
+            tags = tags.filter(tag => !automaticTags.has(tag));
+            automaticTags.clear();
+            for (const tag of matches) {
+                if (tags.length >= 10) break;
+                if (dismissedTags.has(tag) || tags.includes(tag)) continue;
+                tags.push(tag);
+                automaticTags.add(tag);
+            }
+            renderTags();
+        }
+
+        function updateDescriptionFeatures() {
+            const text = description.value.trim();
+            if (pendingMatch?.text === text) return pendingMatch.promise;
+            pendingMatch?.controller.abort();
+            if (text === matchedDescription) return;
+            if (!text) {
+                applyDescriptionFeatures([]);
+                descriptionHint.textContent = 'Enter a description to get feature suggestions.';
+                matchedDescription = text;
+                return;
+            }
+            const controller = new AbortController();
+            descriptionHint.textContent = 'Finding features…';
+            const timeout = setTimeout(() => controller.abort(), 5500);
+            let finished = false, previewApplied = false;
+            const isCurrent = () => description.value.trim() === text && !controller.signal.aborted;
+            const fetchMatches = preview => fetch(descriptionFeaturesUrl, {
+                method: 'POST',
+                body: new URLSearchParams({description: text, preview}),
+                signal: controller.signal
+            }).then(response => {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.json();
+            });
+            if (aiEnabled && text.length >= 12) {
+                fetchMatches(true).then(matches => {
+                    if (finished || !isCurrent() || !matches.length) return;
+                    applyDescriptionFeatures(matches);
+                    previewApplied = true;
+                    descriptionHint.textContent = 'Features added. Checking for more matches…';
+                }).catch(() => { /* The full request can still return suggestions. */ });
+            }
+            const promise = fetchMatches(false).then(matches => {
+                finished = true;
+                if (!isCurrent()) return;
+                applyDescriptionFeatures(matches);
+                descriptionHint.textContent = automaticTags.size
+                    ? 'Features added from your description. Remove any you don’t want.'
+                    : matches.length ? 'No additional features to add.' : 'No matches found. You can still add your own features.';
+                matchedDescription = text;
+            }).catch(() => {
+                finished = true;
+                if (description.value.trim() === text && pendingMatch?.controller === controller) {
+                    if (!previewApplied) applyDescriptionFeatures([]);
+                    descriptionHint.textContent = previewApplied
+                        ? 'Features added from your description. Remove any you don’t want.'
+                        : 'Suggestions are unavailable. You can still add your own features.';
+                    matchedDescription = null;
+                }
+            }).finally(() => {
+                clearTimeout(timeout);
+                if (pendingMatch?.controller === controller) pendingMatch = null;
+            });
+            pendingMatch = {text, controller, promise};
+            return promise;
+        }
+
+        description.addEventListener('input', () => {
+            clearTimeout(descriptionTimer);
+            descriptionTimer = setTimeout(updateDescriptionFeatures, 300);
+        });
+        description.addEventListener('blur', () => {
+            clearTimeout(descriptionTimer);
+            updateDescriptionFeatures();
+        });
         /* feature dropdown: ALL features from the same category entries as the Explore filters.
            Empty input (or the arrow) lists every feature; typing narrows the list. The list scrolls. */
         const featList = $('featList'), featToggle = $('featToggle'),
@@ -383,13 +493,13 @@
             if (e.key === 'Escape') { fClose(); return; }
             if (e.key === 'Enter' && fActive >= 0 && fShown[fActive]) { e.preventDefault(); add(fShown[fActive]); input.value = ''; fClose(); return; }
             if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(input.value); input.value = ''; fClose(); }
-            else if (e.key === 'Backspace' && !input.value && tags.length) { tags.pop(); renderTags(); }
+            else if (e.key === 'Backspace' && !input.value && tags.length) remove(tags.at(-1));
         });
         input.addEventListener('blur', () => { clearTimeout(fTimer); fClose(); add(input.value); input.value = ''; });
         document.querySelectorAll('#suggestions .chip').forEach(b => b.addEventListener('click', () => {
             const t = b.dataset.tag;
-            tags = tags.includes(t) ? tags.filter(v => v !== t) : (tags.length < 10 ? [...tags, t] : tags);
-            renderTags();
+            if (tags.includes(t)) remove(t);
+            else add(t);
         }));
         renderTags();
     })();

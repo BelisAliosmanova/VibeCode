@@ -16,6 +16,7 @@
         .wish-row summary::-webkit-details-marker { display:none; }
         .wish-row .name { font-weight:600; font-size:.8rem; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .wish-row .name .pre { color:var(--gray-300); font-weight:400; }
+        .wish-row .wish-preview { display:block; font-size:.7rem; font-weight:400; overflow:hidden; text-overflow:ellipsis; }
         .wish-row .count { font-size:.66rem; color:var(--gray-200); white-space:nowrap; }
         .wish-row .chev { color:var(--gray-200); transition:transform .15s; }
         .wish-row[open] .chev { transform:rotate(180deg); }
@@ -39,8 +40,8 @@
 <main class="list-wrap">
     <div class="list-title">List of wishes</div>
     <div class="tabs">
-        <a th:classappend="${sort != 'new'} ? 'on'" th:href="@{/wishes}">Most wished</a>
-        <a th:classappend="${sort == 'new'} ? 'on'" th:href="@{/wishes(sort='new')}">Newest</a>
+        <a th:classappend="${sort == 'new'} ? 'on'" th:href="@{/wishes}">Newest</a>
+        <a th:classappend="${sort == 'top'} ? 'on'" th:href="@{/wishes(sort='top')}">Most wished</a>
     </div>
 
     <details class="wish-row" th:each="i : ${items}">
@@ -49,12 +50,14 @@
             <div class="app-icon ph" th:if="${i.iconUrl == null or i.iconUrl == ''}" th:text="${i.letter}">A</div>
             <span class="name">
                 <span class="pre" th:text="${i.kind == 'idea' ? 'Wish: ' : 'Like: '}">Like: </span><span th:text="${i.title}">App name</span>
+                <span class="wish-preview" th:if="${i.kind != 'idea' and i.description != null}"
+                      th:text="${#strings.abbreviate(i.description, 160)}">Latest wish description</span>
             </span>
             <span class="count" th:text="${i.count + (i.count == 1 ? ' person' : ' people') + ' wished ' + (i.kind == 'idea' ? 'this' : 'an app like this')}">58 people</span>
             <span class="chev">⌄</span>
         </summary>
         <div class="wish-body">
-            <p class="idea-text" th:if="${i.kind == 'idea'}" th:text="${i.description}">The full wish</p>
+            <p class="idea-text" th:if="${i.description != null}" th:text="${i.description}">The full wish</p>
             <div th:if="${!#lists.isEmpty(i.features)}">
                 <div class="sub">Most popular wishes (top 10)</div>
                 <div class="chips"><span class="chip" th:each="f : ${i.features}" th:text="${f}">feature</span></div>

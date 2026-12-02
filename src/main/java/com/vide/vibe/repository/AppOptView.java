@@ -1,11 +1,15 @@
 package com.vide.vibe.repository;
 
+import com.vide.vibe.model.App;
+
 import java.util.UUID;
 
-/** Light projection for the "An app like…" dropdown: no description, no owner, nothing heavy. */
+/** App summary for the "An app like…" dropdown. */
 public interface AppOptView {
     UUID getId();
     String getName();
     String getSlug();
     String getIconUrl();
+    App.Visibility getVisibility();
+    String getDescription();
 }

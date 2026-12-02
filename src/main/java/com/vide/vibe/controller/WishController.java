@@ -50,7 +50,6 @@ public class WishController {
         private String description;
         private String features;    // comma separated tags
         private String email;       // optional
-        private String website;     // honeypot
 
         public String getAppId() { return appId; }
         public void setAppId(String appId) { this.appId = appId; }
@@ -62,8 +61,6 @@ public class WishController {
         public void setFeatures(String f) { this.features = f; }
         public String getEmail() { return email; }
         public void setEmail(String e) { this.email = e; }
-        public String getWebsite() { return website; }
-        public void setWebsite(String w) { this.website = w; }
     }
 
     // ── JSON: "An app like…" suggestions ──────────────────────────────────────
@@ -108,6 +105,15 @@ public class WishController {
         return featureCatalog.search(q.length() > 60 ? q.substring(0, 60) : q, FEATURE_LIMIT);
     }
 
+    @PostMapping("/wish/features/suggestions")
+    @ResponseBody
+    public List<String> suggestFeatures(@RequestParam(defaultValue = "") String description,
+                                        @RequestParam(defaultValue = "false") boolean preview) {
+        if (description.isBlank() || description.length() > 4000) return List.of();
+        return preview ? featureCatalog.previewForDescription(description, 5)
+                : featureCatalog.suggestForDescription(description, 5);
+    }
+
     // ── Step 1 + 2: the wish form ─────────────────────────────────────────────
     @GetMapping("/wish")
     public String form(@RequestParam(required = false) String like,
@@ -137,12 +143,15 @@ public class WishController {
     }
 
     @PostMapping("/wish")
-    public String submit(@ModelAttribute("wishForm") WishForm form, Model model, RedirectAttributes ra) {
+    public String submit(@ModelAttribute("wishForm") WishForm form,
+                         @RequestParam(defaultValue = "") String formCheck,
+                         Model model, RedirectAttributes ra) {
 
-        // Bots fill the hidden field: pretend success, store nothing
-        if (form.getWebsite() != null && !form.getWebsite().isBlank()) {
-            ra.addFlashAttribute("success", true);
-            return "redirect:/wish";
+        if (!formCheck.isBlank()) {
+            model.addAttribute("error", "Your wish could not be saved. Please try sending it again.");
+            model.addAttribute("startStep", 2);
+            populate(model);
+            return "wish";
         }
 
         String desc = form.getDescription() == null ? "" : form.getDescription().trim();
@@ -195,8 +204,8 @@ public class WishController {
 
     // ── "All app wishes" ──────────────────────────────────────────────────────
     @GetMapping("/wishes")
-    public String all(@RequestParam(defaultValue = "top") String sort, Model model) {
-        sort = "new".equals(sort) ? "new" : "top";
+    public String all(@RequestParam(defaultValue = "new") String sort, Model model) {
+        sort = "top".equals(sort) ? "top" : "new";
         model.addAttribute("sort", sort);
         model.addAttribute("items", service.publicList(sort));
         return "wishes";
@@ -207,11 +216,10 @@ public class WishController {
     public String like(@PathVariable String slug, Model model) {
         App app = publicApp(slug);
         if (app == null) return "redirect:/wish";
-        // NOTE: assumes App has getDescription(); adjust if the getter is named differently
-        String appDesc = app.getDescription();
-        List<String> descriptions = (appDesc == null || appDesc.isBlank()) ? List.of() : List.of(appDesc);
+        model.addAttribute("appDescription", app.getDescription());
+        List<String> descriptions = service.appDescriptions(app.getId(), 10);
         detail(model, "Wish an app like " + app.getName(),
-                "About " + app.getName(), descriptions, "Most popular wishes", service.statsFor(app.getId()),
+                "What people wrote", descriptions, "Most popular wishes", service.statsFor(app.getId()),
                 "/wish/like/" + app.getSlug() + "/plus-one", null,
                 "like=" + enc(app.getSlug()), "/wish/like/" + app.getSlug());
         return "wish-like";
@@ -338,6 +346,7 @@ public class WishController {
     private void populate(Model model) {
         // NOTE: neither the apps nor the features are inlined; the form calls /wish/apps and /wish/features
         model.addAttribute("suggested", service.suggestedFeatures(featureCatalog.top(10)));
+        model.addAttribute("wishFeatureAiEnabled", featureCatalog.usesAi());
     }
 
     /** The app for this slug, only if it is shown on Explore (not deleted, not rejected). */
@@ -357,6 +366,10 @@ public class WishController {
         m.put("id", a.getId().toString());
         m.put("name", a.getName());
         m.put("icon", a.getIconUrl() == null ? "" : a.getIconUrl());
+        if (a.getVisibility() == App.Visibility.PUBLIC && a.getDescription() != null) {
+            String description = a.getDescription().strip();
+            m.put("description", description.length() <= 180 ? description : description.substring(0, 177) + "…");
+        }
         return m;
     }
 

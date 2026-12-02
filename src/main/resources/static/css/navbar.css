@@ -56,3 +56,10 @@ nav {
     transition: border-color 0.12s, background 0.12s;
 }
 .btn-nav-solid:hover { border-color: var(--white); background: rgba(255,255,255,0.05); }
+
+@media (max-width: 600px) {
+    nav { padding: 0 .5rem; gap: .5rem; }
+    .nav-left, .nav-right { gap: .5rem; }
+    .nav-link, .btn-nav-ghost { font-size: .72rem; }
+    .btn-nav-ghost { padding-inline: .2rem; }
+}

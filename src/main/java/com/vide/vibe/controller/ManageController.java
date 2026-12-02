@@ -7,13 +7,16 @@ import com.vide.vibe.repository.UserRepository;
 import com.vide.vibe.security.AppSecurity;
 import com.vide.vibe.service.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -196,17 +199,39 @@ public class ManageController {
     }
 
     @PreAuthorize("@appSecurity.canEdit(#appId, authentication)")
+    @PostMapping("/categories/{categoryId}/suggestions")
+    @ResponseBody
+    public List<String> suggestFeatures(@PathVariable UUID appId,
+                                        @PathVariable UUID categoryId,
+                                        @RequestParam(defaultValue = "") String description) {
+        Category category = categoryService.findById(categoryId);
+        if (category.isDeleted() || !Boolean.TRUE.equals(category.getVisibility())
+                || !FeatureSuggestions.isFeatureCategory(category)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Feature category is unavailable.");
+        }
+        if (description.length() > 65_535) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The description is too long.");
+        }
+        return FeatureSuggestions.fromDescription(description, categoryService.findSelectableEntriesByCategoryId(categoryId));
+    }
+
+    @PreAuthorize("@appSecurity.canEdit(#appId, authentication)")
     @PostMapping("/categories/{categoryId}")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> updateCategorySelections(
             @PathVariable UUID appId,
             @PathVariable UUID categoryId,
-            @RequestParam(required = false) List<UUID> entryIds) {
+            @RequestParam(required = false) List<UUID> entryIds,
+            @RequestParam(required = false) String expectedEntryIds) {
         try {
-            App app = appRepository.findById(appId)
-                    .orElseThrow(() -> new RuntimeException("App not found: " + appId));
-            categoryService.saveAppSelections(app, categoryId, entryIds != null ? entryIds : List.of());
+            Set<UUID> expected = expectedEntryIds == null ? null : StringUtils.commaDelimitedListToSet(expectedEntryIds)
+                    .stream().map(UUID::fromString).collect(Collectors.toSet());
+            categoryService.saveAppSelections(appId, categoryId, entryIds != null ? entryIds : List.of(), expected);
             return ResponseEntity.ok(Map.of("ok", true));
+        } catch (ConcurrentModificationException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", e.getMessage()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(500)
                     .body(Map.of("error", e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));

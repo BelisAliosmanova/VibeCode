@@ -60,6 +60,14 @@ public interface WishRequestRepository extends JpaRepository<WishRequest, Long>,
            "group by f order by count(w) desc, f asc")
     List<Object[]> featureCountsForApp(@Param("appId") UUID appId, Pageable pageable);
 
+    @Query("select w.description from WishRequest w where w.app.id = :appId " +
+           "and w.description <> '' order by w.createdAt desc, w.id desc")
+    List<String> appDescriptions(@Param("appId") UUID appId, Pageable pageable);
+
+    @Query("select w.app.id, w.description from WishRequest w where w.app.id in :ids " +
+           "and w.id = (select max(n.id) from WishRequest n where n.app = w.app and n.description <> '')")
+    List<Object[]> newestAppDescriptions(@Param("ids") Collection<UUID> ids);
+
     // ── custom (typed app name, not in our catalog). key = lower-cased trimmed name ──
     /** [key, display name, count, lastWishAt] — most wished first, ties: most recent first. */
     @Query("select lower(w.customAppName), min(w.customAppName), count(w), max(w.createdAt) from WishRequest w " +
@@ -92,6 +100,12 @@ public interface WishRequestRepository extends JpaRepository<WishRequest, Long>,
     @Query("select w.description from WishRequest w where w.app is null and lower(w.customAppName) = :key " +
            "and w.description <> '' order by w.createdAt desc")
     List<String> customDescriptions(@Param("key") String key, Pageable pageable);
+
+    @Query("select lower(w.customAppName), w.description from WishRequest w " +
+           "where w.app is null and lower(w.customAppName) in :keys " +
+           "and w.id = (select max(n.id) from WishRequest n where n.app is null " +
+           "and lower(n.customAppName) = lower(w.customAppName) and n.description <> '')")
+    List<Object[]> newestCustomDescriptions(@Param("keys") Collection<String> keys);
 
     @Query("select count(w) > 0 from WishRequest w where w.app is null and lower(w.customAppName) = :key and lower(w.email) = :email")
     boolean existsCustomVote(@Param("key") String key, @Param("email") String email);

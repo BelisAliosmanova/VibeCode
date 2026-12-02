@@ -20,16 +20,40 @@ public class WishFeatureCatalog {
     private record Entry(String name, long count, int interest) {}
 
     private final CategoryService categoryService;
+    private final WishFeatureAi featureAi;
     private volatile List<Entry> cache = List.of();
     private volatile long loadedAt = 0;
 
-    public WishFeatureCatalog(CategoryService categoryService) {
+    public WishFeatureCatalog(CategoryService categoryService, WishFeatureAi featureAi) {
         this.categoryService = categoryService;
+        this.featureAi = featureAi;
     }
 
     /** The n most used features (lowercase names). */
     public List<String> top(int n) {
         return entries().stream().limit(n).map(Entry::name).toList();
+    }
+
+    public List<String> suggestForDescription(String description, int n) {
+        List<String> names = suggestionNames();
+        return featureAi.suggest(description, names.stream().limit(500).toList(), n)
+                .filter(tags -> !tags.isEmpty() || !FeatureSuggestions.requestsCallsThroughVideo(description))
+                .orElseGet(() -> FeatureSuggestions.matchNames(description, names).stream().limit(n).toList());
+    }
+
+    public List<String> previewForDescription(String description, int n) {
+        return FeatureSuggestions.matchNames(description, suggestionNames()).stream().limit(n).toList();
+    }
+
+    private List<String> suggestionNames() {
+        // Wishes can include ideas for features the app catalog does not have yet.
+        Set<String> names = new LinkedHashSet<>(List.of("text analysis", "html generation", "video calls"));
+        entries().forEach(entry -> names.add(entry.name()));
+        return new ArrayList<>(names);
+    }
+
+    public boolean usesAi() {
+        return featureAi.enabled();
     }
 
     /** Features containing q (prefix matches first), max n. */
