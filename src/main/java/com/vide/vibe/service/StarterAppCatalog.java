@@ -28,7 +28,6 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -36,7 +35,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.vide.vibe.service.CatalogData.key;
@@ -102,13 +100,13 @@ public class StarterAppCatalog implements ApplicationRunner {
                     .description(listing.description()).url(listing.url()).iconUrl(listing.iconUrl())
                     .status(App.Status.APPROVED).visibility(App.Visibility.PUBLIC)
                     .publishedAt(publishedAt).build()).toList());
-            addFeatures(missing, created);
         }
         List<App> all = new ArrayList<>(existing);
         all.addAll(created);
+        int featureCount = addMissingFeatures(listings, all);
         int priceCount = addMissingPricing(listings, prices, all);
-        log.info("Catalog import checked {} listings, added {} apps and {} pricing records",
-                listings.size(), created.size(), priceCount);
+        log.info("Catalog import checked {} listings, added {} apps, {} feature links and {} pricing records",
+                listings.size(), created.size(), featureCount, priceCount);
     }
 
     private static List<CatalogData.Listing> findMissing(List<CatalogData.Listing> listings, List<App> existing) {
@@ -130,9 +128,15 @@ public class StarterAppCatalog implements ApplicationRunner {
         return missing;
     }
 
-    private void addFeatures(List<CatalogData.Listing> listings, List<App> created) {
+    private int addMissingFeatures(List<CatalogData.Listing> listings, List<App> all) {
         Category category = featureCategory();
-        if (category.isDeleted() || !Boolean.TRUE.equals(category.getVisibility())) return;
+        category.setFilterVisible(true);
+        Set<UUID> tagged = selections.findAppIdsWithSelectableEntriesInCategory(category.getId());
+
+        Map<String, CatalogData.Listing> byWebsite = new HashMap<>();
+        for (CatalogData.Listing listing : listings) {
+            byWebsite.putIfAbsent(websiteKey(listing.url()), listing);
+        }
 
         Map<String, CategoryEntry> features = new LinkedHashMap<>();
         Set<String> usedSlugs = new HashSet<>();
@@ -142,26 +146,25 @@ public class StarterAppCatalog implements ApplicationRunner {
                 features.merge(key(entry.getName()), entry, (first, second) -> selectable(first) ? first : second);
             }
         }
-        for (CatalogData.Listing listing : listings) {
-            for (String name : listing.features()) {
-                features.computeIfAbsent(key(name), ignored -> {
-                    String base = "feature-" + slugify(name);
-                    String slug = base;
-                    for (int suffix = 2; !usedSlugs.add(slug); suffix++) slug = base + "-" + suffix;
-                    return entries.save(CategoryEntry.builder().category(category).name(name).slug(slug).build());
-                });
-            }
-        }
-        Map<String, App> bySlug = created.stream().collect(Collectors.toMap(App::getSlug, Function.identity()));
         List<AppCategoryEntry> links = new ArrayList<>();
-        for (CatalogData.Listing listing : listings) {
-            App app = bySlug.get(listing.slug());
-            listing.features().stream().map(CatalogData::key).distinct().map(features::get)
+        for (App app : all) {
+            if (tagged.contains(app.getId()) || !isPublicListing(app)) continue;
+            CatalogData.Listing listing = byWebsite.get(websiteKey(app.getUrl()));
+            if (listing == null) continue;
+            listing.features().stream()
+                    .map(name -> features.computeIfAbsent(key(name), ignored -> {
+                        String base = "feature-" + slugify(name);
+                        String slug = base;
+                        for (int suffix = 2; !usedSlugs.add(slug); suffix++) slug = base + "-" + suffix;
+                        return entries.save(CategoryEntry.builder().category(category).name(name).slug(slug).build());
+                    }))
+                    .distinct()
                     .filter(StarterAppCatalog::selectable)
                     .map(entry -> AppCategoryEntry.builder().app(app).entry(entry).build())
                     .forEach(links::add);
         }
         selections.saveAll(links);
+        return links.size();
     }
 
     private int addMissingPricing(List<CatalogData.Listing> listings, Map<String, CatalogData.Price> prices,
@@ -179,8 +182,7 @@ public class StarterAppCatalog implements ApplicationRunner {
         for (CatalogData.Listing listing : listings) byName.putIfAbsent(key(listing.name()), listing);
         List<Pricing> additions = new ArrayList<>();
         for (App app : existing) {
-            if (priced.contains(app.getId()) || app.isDeleted() || app.getStatus() != App.Status.APPROVED
-                    || app.getVisibility() != App.Visibility.PUBLIC) continue;
+            if (priced.contains(app.getId()) || !isPublicListing(app)) continue;
             CatalogData.Listing listing = byName.get(key(app.getName()));
             if (listing == null || !websiteKey(listing.url()).equals(websiteKey(app.getUrl()))) continue;
             CatalogData.Price price = listing.fdroid() ? CatalogData.Price.fdroid(listing.url()) : prices.get(key(app.getName()));
@@ -194,16 +196,32 @@ public class StarterAppCatalog implements ApplicationRunner {
     }
 
     private Category featureCategory() {
-        return categories.findAll().stream()
+        List<Category> existing = categories.findAll();
+        List<Category> active = existing.stream()
                 .filter(FeatureSuggestions::isFeatureCategory)
-                .sorted(Comparator.comparing(category -> category.isDeleted()
-                        || !Boolean.TRUE.equals(category.getVisibility())))
+                .filter(category -> !category.isDeleted()).toList();
+        return active.stream().filter(category -> Boolean.TRUE.equals(category.getFilterVisible()))
                 .findFirst()
-                .orElseGet(() -> categories.save(Category.builder().name("Features").slug("features")
-                        .filterVisible(true).maxSelected(10).build()));
+                .or(() -> active.stream().filter(category -> "features".equalsIgnoreCase(category.getSlug()))
+                        .findFirst())
+                .or(() -> active.stream().findFirst())
+                .orElseGet(() -> {
+                    Set<String> usedSlugs = existing.stream().map(category -> key(category.getSlug()))
+                            .collect(Collectors.toSet());
+                    String slug = "features";
+                    for (int suffix = 2; usedSlugs.contains(slug); suffix++) slug = "features-" + suffix;
+                    return categories.save(Category.builder().name("Features").slug(slug)
+                            .visibility(false).filterVisible(true).maxSelected(10).build());
+                });
+    }
+
+    private static boolean isPublicListing(App app) {
+        return !app.isDeleted() && app.getStatus() == App.Status.APPROVED
+                && app.getVisibility() == App.Visibility.PUBLIC;
     }
 
     private static boolean selectable(CategoryEntry entry) {
-        return !entry.isDeleted() && Boolean.TRUE.equals(entry.getVisibility());
+        return !entry.isDeleted() && Boolean.TRUE.equals(entry.getVisibility())
+                && !"new".equals(key(entry.getName()));
     }
 }

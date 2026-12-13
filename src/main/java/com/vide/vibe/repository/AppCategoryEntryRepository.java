@@ -44,4 +44,12 @@ public interface AppCategoryEntryRepository extends JpaRepository<AppCategoryEnt
         where ace.entry.category.id in :categoryIds
         """)
     Set<UUID> findAppIdsWithSelectionsInCategories(@Param("categoryIds") Set<UUID> categoryIds);
+
+    @Query("""
+        select distinct ace.app.id from AppCategoryEntry ace
+        where ace.entry.category.id = :categoryId
+          and ace.entry.deletedAt is null and ace.entry.visibility = true
+          and lower(trim(ace.entry.name)) <> 'new'
+        """)
+    Set<UUID> findAppIdsWithSelectableEntriesInCategory(@Param("categoryId") UUID categoryId);
 }
