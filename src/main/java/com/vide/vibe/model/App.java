@@ -2,6 +2,7 @@ package com.vide.vibe.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -116,17 +117,20 @@ public class App extends SoftDeletableEntity {
     @OneToMany(mappedBy = "app", cascade = CascadeType.ALL,
             orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("position ASC")
+    @BatchSize(size = 128)
     @Builder.Default
     private List<AppMedia> media = new ArrayList<>();
 
     @OneToMany(mappedBy = "app", cascade = CascadeType.ALL,
             orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("position ASC")
+    @BatchSize(size = 128)
     @Builder.Default
     private List<Workflow> workflows = new ArrayList<>();
 
     @OneToMany(mappedBy = "app", cascade = CascadeType.ALL,
             orphanRemoval = true, fetch = FetchType.LAZY)
+    @BatchSize(size = 128)
     @Builder.Default
     private List<AppCategoryEntry> categorySelections = new ArrayList<>();
 

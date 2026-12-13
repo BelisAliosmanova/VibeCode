@@ -1,0 +1,106 @@
+# hand-curated listings with publisher URLs and shared feature tags
+Adobe Photoshop|adobe.com/products/photoshop.html|Edit photographs and create layered images using retouching, masks, and compositing tools.|Image Editing,Design
+Adobe Illustrator|adobe.com/products/illustrator.html|Create vector illustrations, icons, and graphics for print and digital projects.|Vector Graphics,Design
+Adobe Lightroom|adobe.com/products/photoshop-lightroom.html|Organize photographs and edit color, lighting, and detail across a photo library.|Image Editing,Photo Management
+Adobe Premiere Pro|adobe.com/products/premiere.html|Edit video and audio on a timeline and prepare finished videos for distribution.|Video Editing,Captions
+Adobe Acrobat|adobe.com/acrobat.html|View, edit, export, and sign PDF documents.|PDF Editing,Documents,Electronic Signatures
+Microsoft Excel|microsoft.com/en-us/microsoft-365/excel|Build spreadsheets, calculate with formulas, and summarize data with tables and charts.|Spreadsheets,Analytics,Collaboration
+Microsoft Word|microsoft.com/en-us/microsoft-365/word|Write and format documents with templates, tracked changes, and collaborative editing.|Documents,Templates,Collaboration
+Microsoft PowerPoint|microsoft.com/en-us/microsoft-365/powerpoint|Create presentations with slides, notes, animations, and shared editing.|Presentations,Templates,Collaboration
+Microsoft OneNote|onenote.com|Organize typed, drawn, and clipped notes in digital notebooks.|Note Taking,Documents,Collaboration
+Microsoft Outlook|microsoft.com/en-us/microsoft-365/outlook/email-and-calendar-software-microsoft-outlook|Manage email, meetings, contacts, and shared calendars.|Email,Calendar,Scheduling
+Microsoft Power BI|microsoft.com/en-us/power-platform/products/power-bi|Connect data sources and build interactive reports and dashboards.|Analytics,Data Visualization,Integrations
+Gmail|mail.google.com|Read, send, organize, and search email using labels and filters.|Email,Automation,File Sharing
+Google Slides|docs.google.com/presentation|Create and present slides with simultaneous editing, comments, and version history.|Presentations,Collaboration,Version History
+Google Keep|keep.google.com|Capture short notes and checklists and organize them with labels.|Note Taking,Task Management,Reminders
+Google Translate|translate.google.com|Translate written text and speech between supported languages.|Translation,Speech Recognition,Offline Access
+Google Chrome|google.com/chrome|Browse the web with tabs, bookmarks, and browser extensions.|Browser,Bookmarks,Integrations
+Mozilla Firefox|mozilla.org/firefox/|Browse the web with tabs, add-ons, bookmark sync, and tracking protections.|Browser,Bookmarks,Privacy
+Mozilla Thunderbird|thunderbird.net|Manage multiple email accounts with a desktop client that also supports calendars.|Email,Calendar,Offline Access
+Microsoft Edge|microsoft.com/en-us/edge|Browse websites with tab management, profiles, and Microsoft account sync.|Browser,Bookmarks,Integrations
+Brave|brave.com|Browse the web with controls for blocking trackers and ads.|Browser,Bookmarks,Privacy
+Safari|apple.com/safari/|Browse websites on Apple devices and sync tabs and bookmarks through iCloud.|Browser,Bookmarks,Privacy
+Apple Notes|icloud.com/notes|Keep notes, checklists, and attachments synchronized on Apple devices.|Note Taking,Task Management,Collaboration
+Apple Pages|apple.com/pages/|Write and lay out documents with templates and collaboration on Apple devices.|Documents,Templates,Collaboration
+Apple Numbers|apple.com/numbers/|Create spreadsheets with tables, formulas, and charts on Apple devices.|Spreadsheets,Analytics,Templates
+Apple Keynote|apple.com/keynote/|Design and deliver presentations with transitions, animations, and shared editing.|Presentations,Templates,Collaboration
+Final Cut Pro|apple.com/final-cut-pro/|Edit and organize video projects with timeline, color, and audio tools.|Video Editing,Recording
+DaVinci Resolve|blackmagicdesign.com/products/davinciresolve|Edit, color-grade, and mix video projects in one desktop application.|Video Editing,Recording,Collaboration
+Procreate|procreate.com/procreate/|Draw and paint on iPad using brushes, layers, and selection tools.|Drawing,Design
+Procreate Dreams|procreate.com/dreams/|Create hand-drawn animations and assemble them with audio and video on iPad.|Drawing,Animation,Video Editing
+Scrivener|literatureandlatte.com/scrivener/overview|Draft books and long documents while organizing chapters and research notes.|Documents,Note Taking,Offline Access
+Scapple|literatureandlatte.com/scapple/overview|Arrange and connect notes on a free-form canvas for planning and brainstorming.|Whiteboards,Note Taking
+Blender|blender.org|Model, animate, render, and composite 3D scenes using desktop tools.|3D Modeling,Animation,Video Editing
+Krita|krita.org|Paint and illustrate with customizable brushes and layers.|Drawing,Design,Animation
+GIMP|gimp.org|Retouch photos and compose images with layers, masks, and plug-ins.|Image Editing,Design,Integrations
+Inkscape|inkscape.org|Draw and edit scalable vector illustrations and diagrams.|Vector Graphics,Design
+LibreOffice|libreoffice.org|Work with documents, spreadsheets, drawings, and presentations on a desktop.|Documents,Spreadsheets,Presentations,Offline Access
+OBS Studio|obsproject.com|Record screens and stream video from multiple audio and video sources.|Recording,Live Streaming,Screen Sharing
+Audacity|audacityteam.org|Record and edit audio with multi-track tools and effects.|Recording,Audio Editing
+VLC media player|videolan.org/vlc/|Play local and network media in a range of audio and video formats.|Media Player,Video Streaming,Offline Access
+Visual Studio Code|code.visualstudio.com|Edit code using extensions, debugging, and source control integration.|Code Editing,Version History,Integrations
+IntelliJ IDEA|jetbrains.com/idea/|Develop JVM applications with code navigation, refactoring, and debugging.|Code Editing,Debugging,Version History
+PyCharm|jetbrains.com/pycharm/|Develop Python projects with code analysis, testing, and debugging tools.|Code Editing,Debugging
+Postman|postman.com|Create, test, and document API requests and share them with teammates.|API Testing,Documents,Collaboration
+Insomnia|insomnia.rest|Design and test HTTP APIs with reusable requests and environments.|API Testing,Integrations
+Docker Desktop|docker.com/products/docker-desktop/|Build and run containerized applications and manage local development containers.|Containers,Integrations
+Google Colab|colab.research.google.com|Run Python notebooks in a browser and share notebooks with collaborators.|Code Editing,Collaboration,Analytics
+JupyterLab|jupyter.org|Work with code, notebooks, and data visualizations in an interactive workspace.|Code Editing,Analytics,Data Visualization
+ChatGPT|chatgpt.com|Ask questions, develop drafts, and work with files through an AI chat interface.|AI Assistant,Documents,Image Generation
+Claude|claude.ai|Work with documents, draft text, and ask questions in an AI chat interface.|AI Assistant,Documents,Code Editing
+Google Gemini|gemini.google.com|Ask an AI assistant questions and use text and images as inputs.|AI Assistant,Image Generation,Documents
+Microsoft Copilot|copilot.microsoft.com|Use conversational AI for questions, writing assistance, and brainstorming.|AI Assistant,Documents
+Perplexity|perplexity.ai|Ask research questions and view answers with links to sources.|AI Assistant,Research,Bookmarks
+Todo.txt|todotxt.org|Organize tasks using a plain-text to-do list format and compatible tools.|Task Management,Offline Access
+Basecamp|basecamp.com|Coordinate projects with task lists, discussions, files, and schedules.|Project Management,Task Management,Collaboration
+monday.com|monday.com|Organize work with configurable boards, dashboards, and automations.|Project Management,Automation,Analytics
+Mural|mural.co|Plan workshops and brainstorm together on shared visual boards.|Whiteboards,Collaboration,Templates
+Dropbox Sign|sign.dropbox.com|Send documents for electronic signatures and track signing progress.|Electronic Signatures,Documents,Automation
+DocuSign|docusign.com|Prepare agreements, gather electronic signatures, and follow document status.|Electronic Signatures,Documents,Automation
+Jotform|jotform.com|Build online forms and collect submissions using templates and integrations.|Forms,Templates,Integrations
+Tally|tally.so|Create online forms and organize responses with a document-style editor.|Forms,Documents,Integrations
+SurveyMonkey|surveymonkey.com|Create surveys, collect responses, and analyze results.|Forms,Analytics,Templates
+Webflow|webflow.com|Visually build websites with layouts, content collections, and publishing tools.|Website Builder,Design,Templates
+Framer|framer.com|Design and publish websites with responsive layouts and components.|Website Builder,Design,Prototyping
+Wix|wix.com|Create websites with visual editing, templates, and tools for online stores.|Website Builder,Templates,E-commerce
+Squarespace|squarespace.com|Build and host websites with templates, commerce, and content tools.|Website Builder,Templates,E-commerce
+WordPress.com|wordpress.com|Publish websites and blogs with themes and content management tools.|Website Builder,Documents,Templates
+Bubble|bubble.io|Build web applications with visual interfaces, workflows, and data models.|Website Builder,Automation,Integrations
+Glide|glideapps.com|Create business applications from data sources with visual layout and workflow tools.|Website Builder,Spreadsheets,Automation
+Carrd|carrd.co|Build and host simple one-page websites from reusable layouts.|Website Builder,Templates,Forms
+Gumroad|gumroad.com|Sell digital products and collect payments through a hosted storefront.|E-commerce,Payments,Analytics
+Paddle|paddle.com|Manage software checkout and recurring billing through a merchant-of-record service.|Payments,Invoicing,Subscriptions
+PayPal|paypal.com|Send and receive payments and offer online checkout.|Payments,Invoicing,E-commerce
+Wise|wise.com|Transfer money and manage balances in supported currencies.|Payments,Personal Finance
+YNAB|ynab.com|Plan spending and organize a budget with categories and account tracking.|Personal Finance,Analytics
+Google Wallet|wallet.google|Store supported payment methods, tickets, and passes on Android.|Payments,Pass Wallet
+Uber|uber.com|Request rides, view trip progress, and pay in supported locations.|Maps,Payments,Scheduling
+Bolt|bolt.eu|Request rides and access other local transport services in supported cities.|Maps,Payments,Scheduling
+Airbnb|airbnb.com|Find and book accommodation and communicate with hosts.|Maps,Messaging,Payments
+Booking.com|booking.com|Search for accommodation, compare options, and manage reservations.|Maps,Payments,Scheduling
+TripIt|tripit.com|Organize travel reservations into itineraries you can consult on the go.|Calendar,Offline Access,Reminders
+Shazam|shazam.com|Identify songs playing nearby and review previously recognized tracks.|Music Recognition,Playlists
+SoundCloud|soundcloud.com|Upload and listen to audio tracks and build playlists.|Music Streaming,Playlists,Communities
+Vimeo|vimeo.com|Host and share videos with playback and publishing controls.|Video Streaming,Recording,Analytics
+Apple Podcasts|podcasts.apple.com|Discover audio shows, follow feeds, and listen to podcast episodes.|Podcasts,Offline Access,Playlists
+Headspace|headspace.com|Follow guided meditation sessions and exercises for mindfulness and sleep.|Meditation,Sleep
+Calm|calm.com|Use guided meditation, audio sessions, and sleep stories.|Meditation,Sleep,Offline Access
+Day One|dayoneapp.com|Keep a digital journal with text, photos, and dated entries.|Note Taking,Privacy,Reminders
+Goodnotes|goodnotes.com|Write handwritten notes and mark up documents in digital notebooks.|Note Taking,PDF Editing,Documents
+Notability|notability.com|Take handwritten notes, mark up files, and record audio alongside notes.|Note Taking,Recording,PDF Editing
+Bear|bear.app|Write Markdown notes and organize a personal library with tags.|Note Taking,Documents,Offline Access
+Craft|craft.do|Create structured documents and take notes with shared workspaces.|Documents,Note Taking,Collaboration
+Superhuman Mail|superhuman.com|Manage email with shortcuts, inbox organization, and follow-up reminders.|Email,Reminders,Collaboration
+Proton Mail|proton.me/mail|Send email with encryption options and organize mail across devices.|Email,Privacy
+Proton Calendar|proton.me/calendar|Organize events and receive reminders in an encrypted calendar service.|Calendar,Reminders,Privacy
+SimpleLogin|simplelogin.io|Use email aliases to forward messages while keeping a primary address private.|Email,Privacy,Automation
+Todo Cloud|appigo.com|Organize tasks, reminders, and shared to-do lists.|Task Management,Reminders,Collaboration
+Bluesky|bsky.app|Publish posts, follow accounts, and browse custom social feeds.|Communities,Messaging
+Mastodon|joinmastodon.org|Join a federated social server to follow accounts and publish posts.|Communities,Social Networking
+Pixelfed|pixelfed.org|Share photos and follow profiles across compatible federated servers.|Communities,Photo Management
+Letterboxd|letterboxd.com|Log films, write reviews, and make watchlists.|Communities,Bookmarks
+Goodreads|goodreads.com|Track books, build reading lists, and review titles.|E-books,Bookmarks,Communities
+Feedly|feedly.com|Follow RSS feeds and organize articles from selected sources.|News,Bookmarks,Research
+NewsBlur|newsblur.com|Read feeds, organize subscriptions, and save stories.|News,Bookmarks,Offline Access
+Komoot|komoot.com|Plan cycling and hiking routes and follow navigation on supported devices.|Maps,Navigation,Fitness Tracking
+Revolut|revolut.com|Manage accounts, cards, and payments through a financial app in supported markets.|Payments,Personal Finance

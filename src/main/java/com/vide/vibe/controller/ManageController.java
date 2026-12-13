@@ -3,6 +3,7 @@ package com.vide.vibe.controller;
 import com.vide.vibe.model.*;
 import com.vide.vibe.repository.AppMediaRepository;
 import com.vide.vibe.repository.AppRepository;
+import com.vide.vibe.repository.PricingRepository;
 import com.vide.vibe.repository.UserRepository;
 import com.vide.vibe.security.AppSecurity;
 import com.vide.vibe.service.*;
@@ -18,6 +19,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.net.URI;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -35,6 +37,7 @@ public class ManageController {
     private final ClaimService       claimService;
     private final AppSecurity        appSecurity;
     private final UserRepository userRepository;
+    private final PricingRepository pricingRepository;
 
     // ─── The manage page is publicly accessible (guests can view + claim).
     //     We resolve canEdit ourselves instead of using @PreAuthorize so that
@@ -83,6 +86,8 @@ public class ManageController {
         model.addAttribute("canEdit",          canEdit);
         model.addAttribute("certifiedAvg",     certifiedAvg);
         model.addAttribute("app",              app);
+        model.addAttribute("listingWebsite", webAddress(app.getUrl()));
+        model.addAttribute("pricingPlans", pricingRepository.findAllByAppIdAndDeletedAtIsNullOrderByAmountAsc(appId));
         model.addAttribute("categories",       categories);
         model.addAttribute("categorySelections", categorySelections);
         model.addAttribute("allEntries",       allEntries);
@@ -94,6 +99,20 @@ public class ManageController {
         model.addAttribute("justClaimed",      justClaimed);
 
         return "manage/index";
+    }
+
+    private static String webAddress(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            URI uri = URI.create(value.strip());
+            if (uri.getHost() != null && uri.getUserInfo() == null
+                    && ("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))) {
+                return uri.toASCIIString();
+            }
+        } catch (IllegalArgumentException ignored) {
+            // Older listings may contain an incomplete address.
+        }
+        return null;
     }
 
     // ─── All write endpoints remain protected — non-editors get 403 ──────────

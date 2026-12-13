@@ -34,6 +34,7 @@ public class ExploreController {
     @GetMapping
     public String explore(
             @RequestParam(required = false) List<UUID> entries,
+            @RequestParam(defaultValue = "") String search,
             Model model) {
 
         List<Category> filterCategories = orderCategoriesMadeWithLast(categoryService.findAllFilterVisible());
@@ -62,7 +63,8 @@ public class ExploreController {
                 .map(UUID::toString)
                 .collect(Collectors.toList());
 
-        List<App> rankedApps = computeRankedApps(entries);
+        search = normalizeSearch(search);
+        List<App> rankedApps = computeRankedApps(entries, search);
         List<App> pageApps = firstPage(rankedApps);
         boolean hasMore = rankedApps.size() > PAGE_SIZE;
 
@@ -77,6 +79,7 @@ public class ExploreController {
         // ── Model ──────────────────────────────────────────────────────────────
         model.addAttribute("filterEntries", filterEntries);
         model.addAttribute("selectedEntryIds", selectedIdStrings);
+        model.addAttribute("search", search);
         model.addAttribute("apps", pageApps);
         model.addAttribute("hasMore", hasMore);
 
@@ -93,11 +96,12 @@ public class ExploreController {
     @GetMapping("/more")
     public String more(
             @RequestParam(required = false) List<UUID> entries,
+            @RequestParam(defaultValue = "") String search,
             @RequestParam(defaultValue = "0") int offset,
             Model model,
             HttpServletResponse response) {
 
-        List<App> rankedApps = computeRankedApps(entries);
+        List<App> rankedApps = computeRankedApps(entries, normalizeSearch(search));
 
         int safeOffset = Math.max(offset, 0);
         List<App> batch = rankedApps.stream()
@@ -135,8 +139,9 @@ public class ExploreController {
      *
      * Rejected apps are never shown on Explore.
      */
-    private List<App> computeRankedApps(List<UUID> entries) {
+    private List<App> computeRankedApps(List<UUID> entries, String search) {
         List<UUID> selectedUuids = entries != null ? entries : new ArrayList<>();
+        String query = search.toLowerCase(Locale.ROOT);
 
         Map<UUID, List<UUID>> selectedByCategoryId = new LinkedHashMap<>();
         for (UUID entryId : selectedUuids) {
@@ -150,6 +155,8 @@ public class ExploreController {
 
         List<App> allApps = appService.findAll().stream()
                 .filter(app -> app.getStatus() != App.Status.REJECTED)
+                .filter(app -> query.isEmpty() || app.getName().toLowerCase(Locale.ROOT).contains(query)
+                        || app.getDescription() != null && app.getDescription().toLowerCase(Locale.ROOT).contains(query))
                 .collect(Collectors.toList());
 
         List<App> pool;
@@ -158,9 +165,9 @@ public class ExploreController {
         } else {
             pool = allApps.stream()
                     .filter(app -> {
+                        Set<UUID> appEntryIds = app.getCategorySelections().stream()
+                                .map(selection -> selection.getEntry().getId()).collect(Collectors.toSet());
                         for (Map.Entry<UUID, List<UUID>> group : selectedByCategoryId.entrySet()) {
-                            List<UUID> appEntryIds = categoryService.findSelectedEntryIds(
-                                    app.getId(), group.getKey());
                             if (group.getValue().stream().noneMatch(appEntryIds::contains)) return false;
                         }
                         return true;
@@ -175,6 +182,11 @@ public class ExploreController {
         return pool.stream()
                 .sorted(Comparator.comparingInt((App a) -> scoresById.get(a.getId())).reversed())
                 .collect(Collectors.toList());
+    }
+
+    private static String normalizeSearch(String search) {
+        String query = search.strip();
+        return query.length() <= 120 ? query : query.substring(0, 120);
     }
 
     /**

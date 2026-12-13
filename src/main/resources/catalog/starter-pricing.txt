@@ -1,0 +1,27 @@
+# Publisher and storefront prices checked December 13, 2026. Amounts use the billed period.
+# name|type|amount|currency|billing cycle|note|source URL
+1Password|PAID|47.88|USD|YEARLY|Individual regular US price with annual billing. Excludes introductory discounts.|https://1password.com/pricing/personal
+Basecamp|FREEMIUM|29|USD|MONTHLY|Freelancer plan price. A limited personal plan is available for free.|https://basecamp.com/pricing
+Bitwarden|FREEMIUM|19.80|USD|YEARLY|Individual Premium billed annually. Basic password management is free.|https://bitwarden.com/pricing/
+Blender|FREE||||Free download from the Blender Foundation.|https://www.blender.org/about/
+Calendly|FREEMIUM|120|USD|YEARLY|Standard per seat billed annually at $10 per month equivalent. A free plan is available.|https://calendly.com/pricing/
+Carrd|FREEMIUM|9|USD|YEARLY|Pro Lite billed annually. Free sites use a Carrd subdomain.|https://startwith.carrd.co/
+ChatGPT|FREEMIUM|20|USD|MONTHLY|US web price for Plus. A free plan is available.|https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus
+Claude|FREEMIUM|20|USD|MONTHLY|US price for Pro billed monthly. A free plan is available in supported regions.|https://support.claude.com/en/articles/8325606-what-is-the-pro-plan
+DaVinci Resolve|FREEMIUM|295|USD|ONE_TIME|DaVinci Resolve Studio license. The standard desktop version is free.|https://www.blackmagicdesign.com/products/davinciresolve/studio
+Discord|FREEMIUM||||Core Discord features are free. Nitro and Nitro Basic are optional subscriptions with regional pricing.|https://support.discord.com/hc/en-us/articles/115000435108-What-are-Nitro-Nitro-Basic
+GitHub|FREEMIUM|4|USD|MONTHLY|Team plan per user per month. GitHub Free is available.|https://github.com/pricing
+Gumroad|PAID|||USAGE_BASED|Direct sales incur a 10% plus USD 0.50 transaction fee. Discover sales use a separate fee.|https://gumroad.com/pricing
+LibreOffice|FREE||||Free desktop download from The Document Foundation.|https://www.libreoffice.org/faq/
+Linear|FREEMIUM|120|USD|YEARLY|Basic per user billed annually at $10 per month equivalent. A free plan is available.|https://linear.app/pricing
+Netflix|PAID|8.99|USD|MONTHLY|Standard with ads in the US. Prices and plans vary by country.|https://help.netflix.com/en/node/24926
+OBS Studio|FREE||||Free desktop download from the OBS Project.|https://obsproject.com/
+Obsidian|FREEMIUM|48|USD|YEARLY|Optional Sync Standard billed annually at $4 per user per month equivalent. The app itself is free.|https://obsidian.md/pricing
+Procreate Dreams|PAID|12.99|USD|ONE_TIME|US App Store pricing for iPad. Local prices may vary.|https://procreate.com/dreams/
+Scrivener|PAID|59.99|USD|ONE_TIME|Standard macOS or Windows licence for one platform and major version. Separate iOS pricing applies.|https://www.literatureandlatte.com/crossgrading
+Slack|FREEMIUM|8.75|USD|MONTHLY|Pro per active user with monthly billing. A free plan is available.|https://slack.com/pricing/paid-vs-free
+Spotify|FREEMIUM|12.99|USD|MONTHLY|US Premium Individual regular price. Free ad-supported listening is available.|https://www.spotify.com/us/premium/
+Tally|FREEMIUM|29|USD|MONTHLY|Tally Pro monthly plan. A free plan is available subject to fair use.|https://tally.so/help/plans-and-pricing
+Trello|FREEMIUM|6|USD|MONTHLY|Standard per user when billed monthly. A free plan is available.|https://trello.com/en/pricing
+VLC media player|FREE||||Free download from VideoLAN.|https://www.videolan.org/vlc/
+YNAB|PAID|14.99|USD|MONTHLY|US monthly plan. Annual billing and a trial are also available.|https://www.ynab.com/pricing

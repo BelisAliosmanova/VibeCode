@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.util.Currency;
 
 @Entity
 @Table(name = "pricing")
@@ -23,6 +22,10 @@ public class Pricing extends SoftDeletableEntity {
         FREE, FREEMIUM, PAID, CONTACT_US
     }
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "app_id")
+    private App app;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false, length = 30)
     private PricingType type;
@@ -39,4 +42,27 @@ public class Pricing extends SoftDeletableEntity {
 
     @Column(name = "description", length = 500)
     private String description;
+
+    @Column(name = "source_url", length = 2048)
+    private String sourceUrl;
+
+    public String getDisplayPrice() {
+        if (amount == null) {
+            if (billingCycle == BillingCycle.USAGE_BASED) return "Usage-based pricing";
+            return switch (type) {
+                case FREE -> "Free download";
+                case FREEMIUM -> "Free plan available";
+                case PAID -> "Paid";
+                case CONTACT_US -> "Contact for price";
+            };
+        }
+        String price = (currency == null ? "" : currency + " ") + amount.stripTrailingZeros().toPlainString();
+        if (billingCycle == null) return price;
+        return price + switch (billingCycle) {
+            case ONE_TIME -> " one-time";
+            case MONTHLY -> " / month";
+            case YEARLY -> " / year";
+            case USAGE_BASED -> " usage-based";
+        };
+    }
 }

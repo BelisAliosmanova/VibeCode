@@ -154,6 +154,10 @@
         .meta-row:first-of-type { border-top: 1px solid var(--border); margin-top: 0.5rem; }
         .meta-label-col { min-width: 150px; flex-shrink: 0; padding-top: 0.15rem; }
         .meta-value-col { flex: 1; min-width: 0; }
+        .catalog-link { color:var(--green); text-decoration:underline; font-size:.8rem; }
+        .catalog-price { display:grid; gap:.3rem; padding:.75rem 0; font-size:.8rem; }
+        .catalog-price:first-child { padding-top:0; }
+        .catalog-price p { color:var(--gray-200); }
         .meta-label {
             color: rgb(255 255 255);
             font-family: Sora;
@@ -659,6 +663,20 @@
         </div>
     </div>
     <input th:if="${canEdit}" accept="image/*,video/*" id="mediaFileInput" style="display:none;" type="file"/>
+
+    <div class="meta-row" th:if="${listingWebsite != null}">
+        <div class="meta-label">Website</div>
+        <a class="catalog-link" th:href="${listingWebsite}" rel="noopener noreferrer">Visit website</a>
+    </div>
+    <div class="meta-row" th:if="${!#lists.isEmpty(pricingPlans)}">
+        <div class="meta-label">Pricing</div>
+        <div class="catalog-price" th:each="price : ${pricingPlans}">
+            <strong th:text="${price.displayPrice}">Free download</strong>
+            <p th:if="${price.description != null}" th:text="${price.description}"></p>
+            <a class="catalog-link" th:if="${price.sourceUrl != null and price.sourceUrl.startsWith('https://')}"
+               th:href="${price.sourceUrl}" rel="noopener noreferrer">Check source pricing</a>
+        </div>
+    </div>
 
     <!-- ═══════════════════════════════════════════════════════════
          CATEGORIES

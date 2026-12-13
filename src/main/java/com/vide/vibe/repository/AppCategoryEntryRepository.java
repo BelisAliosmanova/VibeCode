@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Repository
@@ -37,4 +38,10 @@ public interface AppCategoryEntryRepository extends JpaRepository<AppCategoryEnt
     List<Object[]> countAppsByEntryForCategory(@Param("categoryId") UUID categoryId);
 
     List<AppCategoryEntry> findAllByEntryId(UUID entryId);
+
+    @Query("""
+        select distinct ace.app.id from AppCategoryEntry ace
+        where ace.entry.category.id in :categoryIds
+        """)
+    Set<UUID> findAppIdsWithSelectionsInCategories(@Param("categoryIds") Set<UUID> categoryIds);
 }

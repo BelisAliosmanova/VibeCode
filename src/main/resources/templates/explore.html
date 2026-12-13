@@ -396,14 +396,16 @@
                  viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
             </svg>
-            <input class="search-input" type="text" id="searchInput" placeholder="Find an app..."/>
+            <input class="search-input" type="search" id="searchInput" maxlength="120"
+                   placeholder="Find an app..." aria-label="Find an app" th:value="${search}"/>
         </div>
 
-        <div class="section">
+        <div class="section" id="exploreResults">
             <div class="section-title">APPS</div>
 
-            <div th:if="${#lists.isEmpty(apps)}" class="empty-section">
-                No apps yet.
+            <div th:if="${#lists.isEmpty(apps)}" class="empty-section"
+                 th:text="${search.isEmpty()} ? 'No apps yet.' : 'No apps match your search.'">
+                No apps match your search.
             </div>
 
             <div class="app-cards-list" id="appsList">
@@ -425,6 +427,8 @@
     let selectedIds  = new Set(preSelected.map(String));
     let entryMeta    = {};
     let requestToken = 0; // guards against out-of-order responses
+    let searchTimer;
+    let updatingResults = false;
 
     buildEntryMetaCache();
     syncAllGroups();
@@ -525,6 +529,8 @@
     function buildUrl() {
         const params = new URLSearchParams();
         selectedIds.forEach(id => params.append('entries', id));
+        const search = document.getElementById('searchInput').value.trim();
+        if (search) params.set('search', search);
         const qs = params.toString();
         return qs ? '/explore?' + qs : '/explore';
     }
@@ -532,41 +538,39 @@
     // ── Fetch the same page server-side-rendered, swap in the fresh markup ───
     // Always resets the app list back to its first 50-app page with a fresh
     // "Load more" button — apps stay sorted by rank the whole time.
-    async function updateResults() {
+    async function updateResults(historyMode = 'push') {
+        clearTimeout(searchTimer);
+        searchTimer = undefined;
+        updatingResults = true;
         const url   = buildUrl();
         const token = ++requestToken;
-
-        // The search box lives inside #mainContent (so it can sit right above
-        // the app list), which gets replaced below — capture what's typed so
-        // it survives the swap and keeps filtering the freshly-fetched apps.
-        const searchValueBefore = document.getElementById('searchInput')?.value || '';
-
-        history.pushState({ entries: [...selectedIds] }, '', url);
+        if (url !== window.location.pathname + window.location.search) {
+            if (historyMode === 'push') history.pushState(null, '', url);
+            if (historyMode === 'replace') history.replaceState(null, '', url);
+        }
 
         try {
             const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-            if (token !== requestToken) return; // a newer request superseded this one
             if (!res.ok) throw new Error('Bad response');
 
             const html = await res.text();
+            if (token !== requestToken) return;
             const doc  = new DOMParser().parseFromString(html, 'text/html');
 
             const newSidebar = doc.querySelector('.sidebar');
-            const newMain    = doc.getElementById('mainContent');
+            const newResults = doc.getElementById('exploreResults');
+            if (!newResults) throw new Error('Missing results');
 
             if (newSidebar) document.querySelector('.sidebar').replaceWith(newSidebar);
-            if (newMain)    document.getElementById('mainContent').replaceWith(newMain);
+            document.getElementById('exploreResults').replaceWith(newResults);
 
             buildEntryMetaCache();
             syncAllGroups();
             renderActiveStrip();
-
-            const newSearchInput = document.getElementById('searchInput');
-            if (newSearchInput) newSearchInput.value = searchValueBefore;
-            applySearchFilter();
         } catch (e) {
-            // Fallback: if fetch fails for any reason, do a real navigation
-            window.location.href = url;
+            if (token === requestToken) window.location.href = url;
+        } finally {
+            if (token === requestToken) updatingResults = false;
         }
     }
 
@@ -574,13 +578,14 @@
     window.addEventListener('popstate', () => {
         const params = new URLSearchParams(window.location.search);
         selectedIds = new Set(params.getAll('entries'));
+        document.getElementById('searchInput').value = params.get('search') || '';
 
         document.querySelectorAll('.filter-item[data-entry-id]').forEach(el => {
             el.classList.toggle('active', selectedIds.has(el.dataset.entryId));
         });
         syncAllGroups();
 
-        updateResults();
+        updateResults('none');
     });
 
     // ── Active filter chip strip ─────────────────────────────────────────────
@@ -609,32 +614,23 @@
         });
     }
 
-    // ── Client-side search ───────────────────────────────────────────────────
-    function applySearchFilter() {
-        const q = document.getElementById('searchInput').value.toLowerCase().trim();
-        document.querySelectorAll('#mainContent .app-card').forEach(card => {
-            const match = !q
-                || (card.dataset.name || '').includes(q)
-                || (card.dataset.desc || '').includes(q);
-            card.style.display = match ? '' : 'none';
-        });
-    }
-    // Delegated on document rather than attached directly to #searchInput —
-    // #searchInput is inside #mainContent, which gets replaced wholesale on
-    // every filter change, so a direct listener would be lost after the
-    // first swap. Delegation keeps working no matter how many times the
-    // node underneath it gets replaced.
-    document.addEventListener('input', (e) => {
-        if (e.target && e.target.id === 'searchInput') applySearchFilter();
+    document.getElementById('searchInput').addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        requestToken++;
+        searchTimer = setTimeout(() => updateResults('replace'), 250);
     });
 
     // ── Load more apps (always the next 50, always rank-sorted) ─────────────
     async function loadMore(btn) {
+        if (updatingResults || searchTimer !== undefined) return;
+        const token = requestToken;
         const offset = parseInt(btn.dataset.offset, 10) || 0;
 
         const params = new URLSearchParams();
         params.set('offset', offset);
         selectedIds.forEach(id => params.append('entries', id));
+        const search = document.getElementById('searchInput').value.trim();
+        if (search) params.set('search', search);
 
         const originalText = btn.textContent;
         btn.disabled = true;
@@ -647,6 +643,7 @@
             if (!res.ok) throw new Error('Bad response');
 
             const html       = await res.text();
+            if (token !== requestToken || !btn.isConnected) return;
             const hasMore     = res.headers.get('X-Has-More') === 'true';
             const nextOffset  = parseInt(res.headers.get('X-Next-Offset') || '0', 10);
 
@@ -654,10 +651,6 @@
             const temp = document.createElement('div');
             temp.innerHTML = html;
             [...temp.children].forEach(child => list.appendChild(child));
-
-            // Newly appended cards should respect whatever's currently typed
-            // in the search box, same as the cards already on the page.
-            applySearchFilter();
 
             if (hasMore) {
                 btn.dataset.offset = nextOffset;
