@@ -125,9 +125,6 @@ public class ManageController {
             @RequestParam String url,
             @RequestParam(defaultValue = "0") int position) {
         try {
-            appMediaRepository.findAllByAppIdAndTypeOrderByPositionAsc(appId, AppMedia.MediaType.VIDEO)
-                    .forEach(appMediaRepository::delete);
-
             App app = appRepository.findById(appId)
                     .orElseThrow(() -> new RuntimeException("App not found"));
 
@@ -135,7 +132,8 @@ public class ManageController {
                     .app(app)
                     .type(AppMedia.MediaType.VIDEO)
                     .url(url)
-                    .position(position)
+                    .position(appMediaRepository.findAllByAppIdOrderByPositionAsc(appId).stream()
+                            .map(AppMedia::getPosition).max(Integer::compareTo).orElse(-1) + 1)
                     .build();
             appMediaRepository.save(media);
             return ResponseEntity.ok(Map.of("ok", true, "url", url));

@@ -107,8 +107,8 @@
         .app-header-card { display: flex; align-items: flex-start; gap: 1.5rem; margin-bottom: 1.75rem; }
         .app-icon-wrap { width: 110px; height: 110px; flex-shrink: 0; border-radius: var(--radius-xl); overflow: hidden; background: var(--white); display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; box-shadow: 0 4px 18px rgba(0,0,0,0.25); }
         .app-icon-wrap.readonly { cursor: default; }
-        .app-icon-wrap img { width: 100%; height: 100%; object-fit: cover; }
-        .app-icon-placeholder { width: 38px; height: 38px; object-fit: contain; opacity: 0.35; }
+        .app-icon-wrap img { width: 100%; height: 100%; object-fit: contain; box-sizing: border-box; padding: 7%; }
+        .app-icon-placeholder { width: 38px; height: 38px; object-fit: contain; padding: 0; opacity: 0.35; }
         .app-icon-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; color: white; font-size: 0.72rem; font-weight: 600; }
         .app-icon-wrap:not(.readonly):hover .app-icon-overlay { display: flex; }
 
@@ -398,6 +398,17 @@
         .btn-modal-submit { background: var(--green); color: #15280a; border: none; padding: 0.5rem 1.5rem; border-radius: var(--radius-pill); font-size: 0.82rem; font-weight: 700; cursor: pointer; font-family: var(--font); }
         .btn-modal-submit:hover { opacity: 0.85; }
         .btn-modal-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+        .gallery-section { margin: 0 0 1.75rem; }
+        .gallery-toolbar, .gallery-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+        .gallery-toolbar { justify-content: space-between; margin-bottom: .8rem; }
+        .gallery-actions button, .gallery-remove { cursor: pointer; border: 0; border-radius: 8px; padding: .5rem .8rem; }
+        .gallery-track { display: flex; gap: .75rem; overflow-x: auto; padding: .2rem 0 .75rem; scroll-snap-type: x mandatory; }
+        .gallery-tile { position: relative; flex: 0 0 min(260px, 75vw); scroll-snap-align: start; }
+        .gallery-open { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; background: #30475b; border-radius: 12px; overflow: hidden; color: white; }
+        .gallery-open img { width: 100%; height: 100%; object-fit: contain; }
+        .gallery-open video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+        .gallery-remove { position: absolute; right: 6px; top: 6px; background: #17212f; color: white; }
+        .gallery-play { position: relative; font-size: 1.2rem; text-shadow: 0 1px 5px #000; }
     </style>
 </head>
 <body>
@@ -612,57 +623,38 @@
     <!-- ═══════════════════════════════════════════════════════════
          MEDIA
     ════════════════════════════════════════════════════════════ -->
-    <div class="media-strip">
-        <div class="media-grid">
-            <!-- Video cell -->
-            <div class="media-cell" th:classappend="${!canEdit} ? ' readonly' : ''"
-                 id="ytCell" style="position:relative;padding:0;overflow:hidden;">
-                <th:block th:with="vm=${media.?[type.name()=='VIDEO']}">
-                    <iframe th:if="${!vm.empty}"
-                            id="videoIframe"
-                            th:src="${vm[0].url}"
-                            style="width:100%;height:100%;border:none;position:absolute;inset:0;"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowfullscreen></iframe>
-                    <div th:if="${vm.empty}" id="ytPlaceholder"
-                         th:style="${canEdit} ? 'display:flex;flex-direction:column;align-items:center;gap:0.4rem;cursor:pointer;' : 'display:flex;flex-direction:column;align-items:center;gap:0.4rem;cursor:default;'"
-                         th:onclick="${canEdit} ? 'openYouTubeModal()' : null">
-                        <div class="play-btn"><img alt="" src="/video_placeholder_ico.png"/></div>
-                    </div>
-                </th:block>
-                <!-- Edit button: editors only -->
-                <button th:if="${canEdit}"
-                        onclick="openYouTubeModal()"
-                        style="position:absolute;top:6px;right:6px;z-index:10;
-                               background:rgba(0,0,0,0.55);border:none;color:#fff;
-                               font-size:0.65rem;font-weight:700;padding:0.2rem 0.6rem;
-                               border-radius:var(--radius-pill);cursor:pointer;font-family:var(--font);
-                               letter-spacing:0.06em;text-transform:uppercase;">Edit</button>
+    <section class="gallery-section" aria-label="App media gallery">
+        <div class="gallery-toolbar">
+            <h2>Images and videos</h2>
+            <div th:if="${canEdit}" class="gallery-actions">
+                <button type="button" onclick="document.getElementById('mediaFileInput').click()">Add images</button>
+                <button type="button" onclick="document.getElementById('videoFileInput').click()">Upload videos</button>
+                <button type="button" onclick="openYouTubeModal()">Add YouTube video</button>
             </div>
-
-            <!-- Screenshot cells -->
-            <th:block th:with="ss=${media.?[type.name()=='SCREENSHOT']}">
-                <div class="media-cell" th:classappend="${!canEdit} ? ' readonly' : ''"
-                     th:onclick="${canEdit} ? 'triggerMediaUpload(\'shot1\')' : null">
-                    <img alt="" id="shot1Img" th:if="${ss.size()>0}" th:src="${ss[0].url}"/>
-                    <img alt="" class="media-placeholder" src="/img_placeholder_ico.png" th:if="${ss.size()==0}"/>
-                    <div th:if="${canEdit}" class="media-upload-overlay">Upload</div>
-                </div>
-                <div class="media-cell" th:classappend="${!canEdit} ? ' readonly' : ''"
-                     th:onclick="${canEdit} ? 'triggerMediaUpload(\'shot2\')' : null">
-                    <img alt="" id="shot2Img" th:if="${ss.size()>1}" th:src="${ss[1].url}"/>
-                    <img alt="" class="media-placeholder" src="/img_placeholder_ico.png" th:if="${ss.size()<=1}"/>
-                    <div th:if="${canEdit}" class="media-upload-overlay">Upload</div>
-                </div>
-            </th:block>
         </div>
-        <div class="media-dots">
-            <div class="media-dot active"></div>
-            <div class="media-dot"></div>
-            <div class="media-dot"></div>
+        <div class="gallery-track">
+            <div class="gallery-tile" th:each="item : ${media}"
+                 th:if="${item.type.name() == 'SCREENSHOT' or item.type.name() == 'VIDEO'}">
+                <a class="gallery-open" th:href="${item.url}" target="_blank" rel="noopener noreferrer"
+                   th:data-type="${item.type.name()}" onclick="openGalleryItem(event, this)"
+                   th:data-video="${item.type.name() == 'VIDEO' ? item.url : null}">
+                    <img th:if="${item.type.name() == 'SCREENSHOT'}" th:src="${item.url}" alt="App screenshot"/>
+                    <span th:if="${item.type.name() == 'VIDEO'}" class="gallery-play">&#9654; Video</span>
+                </a>
+                <button th:if="${canEdit}" type="button" class="gallery-remove"
+                        th:data-id="${item.id}" onclick="removeGalleryMedia(this)">Remove</button>
+            </div>
         </div>
-    </div>
-    <input th:if="${canEdit}" accept="image/*,video/*" id="mediaFileInput" style="display:none;" type="file"/>
+        <p th:if="${media.empty}">No images or videos yet.</p>
+        <input th:if="${canEdit}" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
+               id="mediaFileInput" hidden multiple type="file"/>
+        <input th:if="${canEdit}" accept="video/mp4,video/webm,video/quicktime"
+               id="videoFileInput" hidden multiple type="file"/>
+    </section>
+    <dialog id="galleryViewer" style="width:min(900px,94vw);border:0;border-radius:12px;background:#17212f;padding:1rem;">
+        <button type="button" onclick="document.getElementById('galleryViewer').close()">Close</button>
+        <div id="galleryViewerContent"></div>
+    </dialog>
 
     <div class="meta-row" th:if="${listingWebsite != null}">
         <div class="meta-label">Website</div>
@@ -1128,36 +1120,77 @@
     }
 
     // ─── MEDIA UPLOAD (editors only) ────────────────────────────────────────
-    let _mediaSlot = 'shot1';
-    function triggerMediaUpload(slot) {
-        if (!CAN_EDIT) return;
-        _mediaSlot = slot;
-        document.getElementById('mediaFileInput').click();
+    function openGalleryItem(event, link) {
+        event.preventDefault();
+        const url = link.href;
+        const isVideo = link.dataset.type === 'VIDEO';
+        const isVideoFile = isVideo && url.includes('/video/upload/');
+        const element = document.createElement(isVideo ? (isVideoFile ? 'video' : 'iframe') : 'img');
+        element.src = url;
+        element.style.cssText = 'display:block;width:100%;max-height:75vh;object-fit:contain;border:0;';
+        if (isVideoFile) element.controls = true;
+        else if (isVideo) { element.title = 'App video'; element.allowFullscreen = true; element.style.aspectRatio = '16 / 9'; }
+        else element.alt = 'App screenshot';
+        document.getElementById('galleryViewerContent').replaceChildren(element);
+        document.getElementById('galleryViewer').showModal();
     }
+    document.getElementById('galleryViewer')?.addEventListener('close', () => {
+        document.getElementById('galleryViewerContent').replaceChildren();
+    });
+    document.querySelectorAll('.gallery-open[data-video]').forEach(tile => {
+        if (tile.dataset.video.includes('/video/upload/')) {
+            const preview = document.createElement('video');
+            preview.src = tile.dataset.video + '#t=0.1';
+            preview.muted = true;
+            preview.preload = 'metadata';
+            tile.prepend(preview);
+        }
+        const videoId = extractYouTubeId(tile.dataset.video);
+        if (videoId) {
+            tile.style.backgroundImage = `linear-gradient(#0003, #0006), url(https://img.youtube.com/vi/${videoId}/hqdefault.jpg)`;
+            tile.style.backgroundSize = 'cover';
+            tile.style.backgroundPosition = 'center';
+        }
+    });
 
     if (CAN_EDIT) {
-        const mediaInput = document.getElementById('mediaFileInput');
-        if (mediaInput) {
-            mediaInput.addEventListener('change', async function () {
-                const file = this.files[0]; if (!file) return;
-                const fd = new FormData();
-                fd.append('file', file);
-                fd.append('position', _mediaSlot === 'shot2' ? 1 : 0);
+        for (const [inputId, type] of [['mediaFileInput', 'screenshot'], ['videoFileInput', 'video']]) {
+            document.getElementById(inputId)?.addEventListener('change', async function () {
+            this.disabled = true;
+            const errors = [];
+            for (const file of this.files) {
+                const form = new FormData();
+                form.append('file', file);
                 try {
-                    const r = await fetch(`/media/upload/screenshot/${APP_ID}`, { method: 'POST', body: fd });
-                    const d = await r.json();
-                    if (!r.ok) throw new Error(d.error || 'Upload failed');
-                    const imgId = _mediaSlot === 'shot2' ? 'shot2Img' : 'shot1Img';
-                    let img = document.getElementById(imgId);
-                    if (!img) {
-                        const cell = document.querySelector(`[onclick="triggerMediaUpload('${_mediaSlot}')"]`);
-                        cell.querySelector('.media-placeholder, .play-btn')?.remove();
-                        img = document.createElement('img'); img.id = imgId; img.alt = ''; cell.prepend(img);
-                    }
-                    img.src = d.url; showToast('Media uploaded');
-                } catch (e) { showToast(e.message, true); }
-                this.value = '';
+                    const response = await fetch(`/media/upload/${type}/${APP_ID}`, {method: 'POST', body: form});
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.error || 'Upload failed');
+                } catch (error) {
+                    errors.push(`${file.name}: ${error.message}`);
+                }
+            }
+            this.value = '';
+            this.disabled = false;
+            if (errors.length) {
+                showToast(errors.join('; '), true);
+                return;
+            }
+            location.reload();
             });
+        }
+    }
+
+    async function removeGalleryMedia(button) {
+        if (!confirm('Remove this media item?')) return;
+        button.disabled = true;
+        try {
+            const response = await fetch(`/media/${button.dataset.id}`, {method: 'DELETE'});
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Remove failed');
+            location.reload();
+        } catch (error) {
+            button.disabled = false;
+            showToast(error.message, true);
         }
     }
 
@@ -1818,20 +1851,7 @@
             const data = await r.json();
             if (!r.ok) throw new Error(data.error || 'Save failed');
 
-            const cell = document.getElementById('ytCell');
-            document.getElementById('ytPlaceholder')?.remove();
-            let iframe = document.getElementById('videoIframe');
-            if (!iframe) {
-                iframe = document.createElement('iframe');
-                iframe.id              = 'videoIframe';
-                iframe.style.cssText   = 'width:100%;height:100%;border:none;position:absolute;inset:0;';
-                iframe.allow           = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-                iframe.allowFullscreen = true;
-                cell.prepend(iframe);
-            }
-            iframe.src = embedUrl;
-            closeModal('youtubeModal');
-            showToast('Video saved');
+            location.reload();
         } catch (e) {
             msg.textContent   = e.message || 'Something went wrong.';
             msg.style.color   = '#f87171';

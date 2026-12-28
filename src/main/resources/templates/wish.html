@@ -24,7 +24,7 @@
                       border:1px solid rgba(255,255,255,.2); border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.4);
                       max-height:280px; overflow-y:auto; margin:0; padding:0; }
         .combo-list li { display:flex; align-items:center; gap:.7rem; padding:.55rem .9rem; cursor:pointer; font-size:.78rem; }
-        .combo-list li .app-icon { width:28px; height:28px; border-radius:7px; font-size:.7rem; flex-shrink:0; object-fit:cover; }
+        .combo-list li .app-icon { width:28px; height:28px; border-radius:7px; font-size:.7rem; flex-shrink:0; object-fit:contain; box-sizing:border-box; padding:2px; }
         .combo-list li .app-icon.ph { display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.12); font-weight:600; }
         .combo-list li.active, .combo-list li:hover { background:rgba(255,255,255,.08); }
         .app-summary { min-width:0; }
@@ -40,7 +40,7 @@
         .combo-toggle svg { transition:transform .15s; }
         .combo-toggle[aria-expanded="true"] svg { transform:rotate(180deg); }
         .combo-selected-icon { position:absolute; left:.75rem; top:12px; width:24px; height:24px; z-index:1; pointer-events:none; }
-        .combo-selected-icon .app-icon { width:24px; height:24px; border-radius:6px; font-size:.65rem; object-fit:cover; }
+        .combo-selected-icon .app-icon { width:24px; height:24px; border-radius:6px; font-size:.65rem; object-fit:contain; box-sizing:border-box; padding:2px; }
         .combo-selected-icon .app-icon.ph { display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.12); font-weight:600; }
 
         /* features / tags */

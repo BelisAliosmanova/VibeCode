@@ -62,6 +62,18 @@ public class MediaService {
         return (String) result.get("secure_url");
     }
 
+    public String uploadVideo(MultipartFile file) throws IOException {
+        if (file == null || file.isEmpty() || file.getSize() > 50L * 1024 * 1024) {
+            throw new IllegalArgumentException("Choose a video smaller than 50 MB");
+        }
+        if (!List.of("video/mp4", "video/webm", "video/quicktime").contains(file.getContentType())) {
+            throw new IllegalArgumentException("Choose an MP4, WebM or MOV video");
+        }
+        Map<?, ?> result = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.asMap(
+                "folder", "vibe/videos", "resource_type", "video"));
+        return (String) result.get("secure_url");
+    }
+
     /**
      * Delete a file from Cloudinary by its URL.
      * Extracts the public_id from the URL.
@@ -70,7 +82,8 @@ public class MediaService {
         if (publicUrl == null || publicUrl.isBlank()) return;
         try {
             String publicId = extractPublicId(publicUrl);
-            cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
+            String resourceType = publicUrl.contains("/video/upload/") ? "video" : "image";
+            cloudinary.uploader().destroy(publicId, ObjectUtils.asMap("resource_type", resourceType));
         } catch (Exception e) {
             System.err.println("Failed to delete from Cloudinary: " + publicUrl + " — " + e.getMessage());
         }

@@ -62,7 +62,8 @@ public class MediaController {
                     .app(app)
                     .type(AppMedia.MediaType.SCREENSHOT)
                     .url(url)
-                    .position(position)
+                    .position(appMediaRepository.findAllByAppIdOrderByPositionAsc(appId).stream()
+                            .map(AppMedia::getPosition).max(Integer::compareTo).orElse(-1) + 1)
                     .build();
 
             AppMedia saved = appMediaRepository.save(media);
@@ -76,6 +77,23 @@ public class MediaController {
         }
     }
 
+    @PreAuthorize("@appSecurity.canEdit(#appId, authentication)")
+    @PostMapping("/upload/video/{appId}")
+    @ResponseBody
+    public ResponseEntity<?> uploadVideo(@PathVariable UUID appId, @RequestParam("file") MultipartFile file) {
+        try {
+            App app = appService.findById(appId);
+            String url = mediaService.uploadVideo(file);
+            AppMedia media = AppMedia.builder().app(app).type(AppMedia.MediaType.VIDEO).url(url)
+                    .position(appMediaRepository.findAllByAppIdOrderByPositionAsc(appId).stream()
+                            .map(AppMedia::getPosition).max(Integer::compareTo).orElse(-1) + 1).build();
+            AppMedia saved = appMediaRepository.save(media);
+            return ResponseEntity.ok(Map.of("url", url, "mediaId", saved.getId().toString()));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage() != null ? e.getMessage() : "Upload failed"));
+        }
+    }
+
     @PreAuthorize("@appSecurity.canEditMedia(#mediaId, authentication)")
     @DeleteMapping("/{mediaId}")
     @ResponseBody
@@ -83,7 +101,9 @@ public class MediaController {
         try {
             AppMedia media = appMediaRepository.findById(mediaId)
                     .orElseThrow(() -> new RuntimeException("Media not found"));
-            mediaService.delete(media.getUrl());
+            if (media.getUrl() != null && media.getUrl().contains("res.cloudinary.com/")) {
+                mediaService.delete(media.getUrl());
+            }
             appMediaRepository.delete(media);
             return ResponseEntity.ok(Map.of("deleted", true));
         } catch (Exception e) {
