@@ -105,10 +105,10 @@
 
         /* ── APP HEADER ─────────────────────────────────────────── */
         .app-header-card { display: flex; align-items: flex-start; gap: 1.5rem; margin-bottom: 1.75rem; }
-        .app-icon-wrap { width: 110px; height: 110px; flex-shrink: 0; border-radius: var(--radius-xl); overflow: hidden; background: var(--white); display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; box-shadow: 0 4px 18px rgba(0,0,0,0.25); }
+        .app-icon-wrap { width: 110px; height: 110px; flex-shrink: 0; border-radius: 25%; overflow: hidden; background: transparent; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; box-shadow: 0 4px 18px rgba(0,0,0,0.25); }
         .app-icon-wrap.readonly { cursor: default; }
-        .app-icon-wrap img { width: 100%; height: 100%; object-fit: contain; box-sizing: border-box; padding: 7%; }
-        .app-icon-placeholder { width: 38px; height: 38px; object-fit: contain; padding: 0; opacity: 0.35; }
+        .app-icon-wrap img { width: 100%; height: 100%; object-fit: cover; box-sizing: border-box; padding: 0; transform: scale(1.12); }
+        .app-icon-wrap img.app-icon-placeholder { width: 38px; height: 38px; object-fit: contain; padding: 0; transform: none; opacity: 0.35; }
         .app-icon-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; color: white; font-size: 0.72rem; font-weight: 600; }
         .app-icon-wrap:not(.readonly):hover .app-icon-overlay { display: flex; }
 
@@ -1154,7 +1154,7 @@
     });
 
     if (CAN_EDIT) {
-        for (const [inputId, type] of [['mediaFileInput', 'screenshot'], ['videoFileInput', 'video']]) {
+        for (const {inputId, type} of [{inputId: 'mediaFileInput', type: 'screenshot'}, {inputId: 'videoFileInput', type: 'video'}]) {
             document.getElementById(inputId)?.addEventListener('change', async function () {
             this.disabled = true;
             const errors = [];
