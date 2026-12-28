@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div class="gallery-tile" th:fragment="galleryTile(item, editable)">
+    <a class="gallery-open" th:href="${item.url}" target="_blank" rel="noopener noreferrer"
+       th:data-type="${item.type.name()}" onclick="openGalleryItem(event, this)"
+       th:data-video="${item.type.name() == 'VIDEO' ? item.url : null}">
+        <img th:if="${item.type.name() == 'SCREENSHOT'}" th:src="${item.url}" alt="App screenshot"/>
+        <span th:if="${item.type.name() == 'VIDEO'}" class="gallery-play">&#9654; Video</span>
+    </a>
+    <button th:if="${editable}" type="button" class="gallery-remove"
+            th:data-id="${item.id}" onclick="removeGalleryMedia(this)">Remove</button>
+</div>
+</body>
+</html>

@@ -400,15 +400,26 @@
         .btn-modal-submit:disabled { opacity: 0.4; cursor: not-allowed; }
         .gallery-section { margin: 0 0 1.75rem; }
         .gallery-toolbar, .gallery-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
-        .gallery-toolbar { justify-content: space-between; margin-bottom: .8rem; }
+        .gallery-toolbar { justify-content: flex-end; margin-top: .5rem; }
         .gallery-actions button, .gallery-remove { cursor: pointer; border: 0; border-radius: 8px; padding: .5rem .8rem; }
-        .gallery-track { display: flex; gap: .75rem; overflow-x: auto; padding: .2rem 0 .75rem; scroll-snap-type: x mandatory; }
-        .gallery-tile { position: relative; flex: 0 0 min(260px, 75vw); scroll-snap-align: start; }
+        .gallery-wrap { position: relative; }
+        .gallery-track { display: flex; gap: .75rem; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; }
+        .gallery-track::-webkit-scrollbar { display: none; }
+        .gallery-tile { position: relative; flex: 0 0 calc((100% - 1.5rem) / 3); min-width: 150px; }
         .gallery-open { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; background: #30475b; border-radius: 12px; overflow: hidden; color: white; }
+        button.gallery-open { width: 100%; border: 0; padding: 0; cursor: pointer; }
+        button.gallery-open:disabled { cursor: default; opacity: 1; }
         .gallery-open img { width: 100%; height: 100%; object-fit: contain; }
         .gallery-open video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
         .gallery-remove { position: absolute; right: 6px; top: 6px; background: #17212f; color: white; }
         .gallery-play { position: relative; font-size: 1.2rem; text-shadow: 0 1px 5px #000; }
+        .gallery-placeholder img { width: 60px; height: 60px; object-fit: contain; opacity: .65; }
+        .gallery-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 64px; height: 44px; display: flex; align-items: center; border: 0; cursor: pointer; padding: 0; z-index: 2; }
+        .gallery-arrow[hidden] { display: none; }
+        .gallery-arrow img { width: 94px; height: 60px; object-fit: contain; margin: 0 -5px; }
+        .gallery-arrow.right { right: 0; justify-content: flex-end; padding-right: 4px; background: linear-gradient(to right, transparent, rgba(26,35,50,.85) 55%, #1a2332); }
+        .gallery-arrow.left { left: 0; justify-content: flex-start; padding-left: 4px; background: linear-gradient(to left, transparent, rgba(26,35,50,.85) 55%, #1a2332); }
+        .gallery-arrow.left img { transform: scaleX(-1); }
     </style>
 </head>
 <body>
@@ -623,29 +634,47 @@
     <!-- ═══════════════════════════════════════════════════════════
          MEDIA
     ════════════════════════════════════════════════════════════ -->
-    <section class="gallery-section" aria-label="App media gallery">
-        <div class="gallery-toolbar">
-            <h2>Images and videos</h2>
-            <div th:if="${canEdit}" class="gallery-actions">
-                <button type="button" onclick="document.getElementById('mediaFileInput').click()">Add images</button>
-                <button type="button" onclick="document.getElementById('videoFileInput').click()">Upload videos</button>
-                <button type="button" onclick="openYouTubeModal()">Add YouTube video</button>
-            </div>
-        </div>
+    <section class="gallery-section" aria-label="App media gallery"
+             th:with="videos=${media.?[type.name() == 'VIDEO']}, shots=${media.?[type.name() == 'SCREENSHOT']}">
+        <div class="gallery-wrap">
         <div class="gallery-track">
-            <div class="gallery-tile" th:each="item : ${media}"
-                 th:if="${item.type.name() == 'SCREENSHOT' or item.type.name() == 'VIDEO'}">
-                <a class="gallery-open" th:href="${item.url}" target="_blank" rel="noopener noreferrer"
-                   th:data-type="${item.type.name()}" onclick="openGalleryItem(event, this)"
-                   th:data-video="${item.type.name() == 'VIDEO' ? item.url : null}">
-                    <img th:if="${item.type.name() == 'SCREENSHOT'}" th:src="${item.url}" alt="App screenshot"/>
-                    <span th:if="${item.type.name() == 'VIDEO'}" class="gallery-play">&#9654; Video</span>
-                </a>
-                <button th:if="${canEdit}" type="button" class="gallery-remove"
-                        th:data-id="${item.id}" onclick="removeGalleryMedia(this)">Remove</button>
+            <th:block th:each="item : ${videos}">
+                <div th:replace="~{fragments/gallery-tile :: galleryTile(${item}, ${canEdit})}"></div>
+            </th:block>
+            <div class="gallery-tile" th:if="${videos.empty}">
+                <button class="gallery-open gallery-placeholder" type="button" aria-label="Add video"
+                        th:disabled="${!canEdit}" onclick="openYouTubeModal()">
+                    <img src="/video_placeholder_ico.png" alt=""/>
+                </button>
+            </div>
+            <th:block th:each="item : ${shots}">
+                <div th:replace="~{fragments/gallery-tile :: galleryTile(${item}, ${canEdit})}"></div>
+            </th:block>
+            <div class="gallery-tile" th:if="${shots.size() < 1}">
+                <button class="gallery-open gallery-placeholder" type="button" aria-label="Add image"
+                        th:disabled="${!canEdit}" onclick="document.getElementById('mediaFileInput').click()">
+                    <img src="/img_placeholder_ico.png" alt=""/>
+                </button>
+            </div>
+            <div class="gallery-tile" th:if="${shots.size() < 2}">
+                <button class="gallery-open gallery-placeholder" type="button" aria-label="Add image"
+                        th:disabled="${!canEdit}" onclick="document.getElementById('mediaFileInput').click()">
+                    <img src="/img_placeholder_ico.png" alt=""/>
+                </button>
             </div>
         </div>
-        <p th:if="${media.empty}">No images or videos yet.</p>
+        <button class="gallery-arrow left" type="button" aria-label="Scroll left" hidden>
+            <img src="/more_horizontal.png" alt=""/>
+        </button>
+        <button class="gallery-arrow right" type="button" aria-label="Scroll right" hidden>
+            <img src="/more_horizontal.png" alt=""/>
+        </button>
+        </div>
+        <div th:if="${canEdit}" class="gallery-toolbar gallery-actions">
+            <button type="button" onclick="document.getElementById('mediaFileInput').click()">Add images</button>
+            <button type="button" onclick="document.getElementById('videoFileInput').click()">Upload videos</button>
+            <button type="button" onclick="openYouTubeModal()">Add YouTube video</button>
+        </div>
         <input th:if="${canEdit}" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
                id="mediaFileInput" hidden multiple type="file"/>
         <input th:if="${canEdit}" accept="video/mp4,video/webm,video/quicktime"
@@ -1120,6 +1149,20 @@
     }
 
     // ─── MEDIA UPLOAD (editors only) ────────────────────────────────────────
+    document.querySelectorAll('.gallery-wrap').forEach(wrap => {
+        const track = wrap.querySelector('.gallery-track');
+        const left = wrap.querySelector('.gallery-arrow.left');
+        const right = wrap.querySelector('.gallery-arrow.right');
+        function updateArrows() {
+            left.hidden = track.scrollLeft <= 8;
+            right.hidden = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+        }
+        left.addEventListener('click', () => track.scrollBy({left: -240, behavior: 'smooth'}));
+        right.addEventListener('click', () => track.scrollBy({left: 240, behavior: 'smooth'}));
+        track.addEventListener('scroll', updateArrows);
+        window.addEventListener('resize', updateArrows);
+        updateArrows();
+    });
     function openGalleryItem(event, link) {
         event.preventDefault();
         const url = link.href;

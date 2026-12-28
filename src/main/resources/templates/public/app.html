@@ -36,7 +36,6 @@
     <p th:text="${app.description}"></p>
     <a th:if="${app.url != null}" th:href="${app.url}" rel="noopener noreferrer">Visit website</a>
     <section th:if="${!media.empty}">
-        <h2>Images and videos</h2>
         <div class="gallery" aria-label="App media gallery">
             <th:block th:each="item : ${media}">
                 <button th:if="${item.type.name() == 'SCREENSHOT' or item.type.name() == 'VIDEO'}"
