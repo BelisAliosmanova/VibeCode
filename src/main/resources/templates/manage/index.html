@@ -414,11 +414,11 @@
         .gallery-remove { position: absolute; right: 6px; top: 6px; background: #17212f; color: white; }
         .gallery-play { position: relative; font-size: 1.2rem; text-shadow: 0 1px 5px #000; }
         .gallery-placeholder img { width: 60px; height: 60px; object-fit: contain; opacity: .65; }
-        .gallery-arrow { position: absolute; top: 0; bottom: 0; width: min(78px, 24%); height: 100%; display: flex; align-items: center; border: 0; cursor: pointer; padding: 0 15px; z-index: 2; color: #fff; }
+        .gallery-arrow { position: absolute; top: 0; bottom: 0; width: min(78px, 24%); height: 100%; display: flex; align-items: center; border: 0; cursor: pointer; padding: 0 15px; z-index: 2; color: #fff; mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent); }
         .gallery-arrow[hidden] { display: none; }
         .gallery-arrow::after { content: ''; width: 15px; height: 15px; border-top: 3px solid currentColor; border-right: 3px solid currentColor; transform: rotate(45deg); filter: drop-shadow(0 1px 3px #0008); transition: transform .18s ease; }
-        .gallery-arrow.right { right: 0; justify-content: flex-end; border-radius: 0 12px 12px 0; background: linear-gradient(to right, transparent, #000b 70%, #000e); }
-        .gallery-arrow.left { left: 0; justify-content: flex-start; border-radius: 12px 0 0 12px; background: linear-gradient(to left, transparent, #000b 70%, #000e); }
+        .gallery-arrow.right { right: 0; justify-content: flex-end; border-radius: 0 12px 12px 0; background: linear-gradient(to right, transparent, #000b 70%, #000c 88%, transparent); }
+        .gallery-arrow.left { left: 0; justify-content: flex-start; border-radius: 12px 0 0 12px; background: linear-gradient(to left, transparent, #000b 70%, #000c 88%, transparent); }
         .gallery-arrow.left::after { transform: rotate(-135deg); }
         .gallery-arrow.right:hover::after { transform: translateX(3px) rotate(45deg); }
         .gallery-arrow.left:hover::after { transform: translateX(-3px) rotate(-135deg); }
